@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AutoNex</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #050505;
+    --bg-secondary: #0d0d0d;
+    --bg-card: #141414;
+    --bg-card-hover: #1a1a1a;
+    --bg-input: #1a1a1a;
+    --accent: #00D26A;
+    --accent-dim: rgba(0,210,106,0.12);
+    --accent-glow: rgba(0,210,106,0.3);
+    --yellow: #FFD60A;
+    --yellow-dim: rgba(255,214,10,0.12);
+    --red: #FF453A;
+    --red-dim: rgba(255,69,58,0.12);
+    --orange: #FF9F0A;
+    --orange-dim: rgba(255,159,10,0.12);
+    --blue: #0A84FF;
+    --blue-dim: rgba(10,132,255,0.12);
+    --text-primary: #F5F5F7;
+    --text-secondary: #8E8E93;
+    --text-tertiary: #48484A;
+    --border: #2C2C2E;
+    --border-light: #1C1C1E;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100dvh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    max-height: 932px;
+    background: var(--bg-primary);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 431px) {
+    .app-shell {
+      border-radius: 40px;
+      border: 2px solid var(--border);
+      height: min(100dvh - 40px, 932px);
+      box-shadow: 0 0 80px rgba(0,210,106,0.05), 0 0 200px rgba(0,0,0,0.5);
+    }
+  }
+
+  /* Статусбар */
+  .status-bar {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 100;
+  }
+  .status-bar .time { letter-spacing: 0.5px; }
+  .status-icons { display:flex; gap:6px; align-items:center; }
+  .status-icons i { font-size: 13px; }
+
+  /* Контентна область */
+  .content-area {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 20px 20px;
+    opacity: 0;
+    transform: translateX(30px);
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    scrollbar-width: none;
+  }
+  .page::-webkit-scrollbar { display:none; }
+  .page.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    height: 82px;
+    background: linear-gradient(to top, var(--bg-primary) 70%, transparent);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding-top: 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 100;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    padding: 4px 12px;
+    border: none;
+    background: none;
+    color: var(--text-tertiary);
+    position: relative;
+  }
+  .nav-item i { font-size: 20px; transition: all 0.25s ease; }
+  .nav-item span { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; transition: all 0.25s ease; }
+  .nav-item.active { color: var(--accent); }
+  .nav-item.active i { transform: scale(1.1); }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    width: 20px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .nav-item:not(.active):hover { color: var(--text-secondary); }
+
+  /* Кнопка калькулятора в навігації */
+  .nav-calc-btn {
+    width: 52px;
+    height: 52px;
+    background: var(--accent);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -20px;
+    box-shadow: 0 4px 20px var(--accent-glow);
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .nav-calc-btn i { color: var(--bg-primary); font-size: 22px; }
+  .nav-calc-btn:hover { transform: scale(1.05); box-shadow: 0 6px 30px var(--accent-glow); }
+
+  /* Загальні компоненти */
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    letter-spacing: -0.3px;
+  }
+  .section-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 16px;
+    transition: all 0.2s ease;
+  }
+  .card:hover { border-color: var(--border); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .badge-green { background: var(--accent-dim); color: var(--accent); }
+  .badge-yellow { background: var(--yellow-dim); color: var(--yellow); }
+  .badge-red { background: var(--red-dim); color: var(--red); }
+  .badge-orange { background: var(--orange-dim); color: var(--orange); }
+  .badge-blue { background: var(--blue-dim); color: var(--blue); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.2px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg-primary);
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 24px var(--accent-glow); }
+  .btn-secondary {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+  }
+
+  .input-field {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .input-field:focus { border-color: var(--accent); }
+  .input-field::placeholder { color: var(--text-tertiary); }
+
+  .search-box {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .search-box i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+    font-size: 16px;
+  }
+  .search-box input {
+    padding-left: 44px;
+    padding-right: 44px;
+  }
+  .search-box .filter-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    background: var(--accent-dim);
+    border: none;
+    border-radius: 10px;
+    color: var(--accent);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ============ ГОЛОВНА ============ */
+  .home-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .home-header .greeting { font-size: 14px; color: var(--text-secondary); }
+  .home-header .username {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), #007A3D);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--bg-primary);
+    cursor: pointer;
+  }
+
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .quick-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .quick-action:hover { border-color: var(--border); transform: translateY(-2px); }
+  .quick-action .icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .quick-action span { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-align:center; line-height:1.3; }
+
+  .tg-banner {
+    background: linear-gradient(135deg, #1a3a2a 0%, #0d2818 100%);
+    border: 1px solid rgba(0,210,106,0.2);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .tg-banner::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(0,210,106,0.15), transparent);
+    border-radius: 50%;
+  }
+  .tg-banner:hover { border-color: rgba(0,210,106,0.4); }
+  .tg-icon {
+    width: 46px;
+    height: 46px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tg-icon i { color: var(--bg-primary); font-size: 22px; }
+  .tg-text h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .tg-text p { font-size: 12px; color: var(--text-secondary); line-height:1.4; }
+
+  .car-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-bottom: 12px;
+  }
+  .car-card:hover { border-color: var(--border); transform: translateY(-2px); }
+  .car-card-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+  }
+  .car-card-body { padding: 14px 16px; }
+  .car-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .car-card-name { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; }
+  .car-card-year { font-size: 13px; color: var(--text-secondary); }
+  .car-card-bottom { display: flex; justify-content: space-between; align-items: center; }
+  .car-card-price { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: var(--accent); }
+  .car-card-loc { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+
+  .cars-scroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin: 0 -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    scrollbar-width: none;
+  }
+  .cars-scroll::-webkit-scrollbar { display:none; }
+  .cars-scroll .car-card {
+    min-width: 260px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+
+  /* ============ КАТАЛОГ ============ */
+  .filter-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-bottom: 18px;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .filter-chips::-webkit-scrollbar { display:none; }
+  .filter-chip {
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+  }
+  .filter-chip.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: rgba(0,210,106,0.3);
+  }
+
+  .catalog-list .car-card { margin-bottom: 12px; }
+  .catalog-list .car-card-img { height: 140px; }
+  .car-card-specs {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+  }
+  .car-spec {
+    font-size: 11px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .car-spec i { font-size: 11px; color: var(--text-tertiary); }
+
+  /* ============ КАЛЬКУЛЯТОР ============ */
+  .calc-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .calc-header h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .calc-header p { font-size: 13px; color: var(--text-secondary); }
+
+  .calc-group {
+    margin-bottom: 18px;
+  }
+  .calc-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .calc-label i { font-size: 12px; color: var(--accent); }
+
+  .calc-select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238E8E93' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    transition: border-color 0.2s ease;
+  }
+  .calc-select:focus { border-color: var(--accent); }
+  .calc-select option { background: var(--bg-card); color: var(--text-primary); }
+
+  .calc-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .calc-result {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 8px;
+  }
+  .calc-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .calc-result-title { font-size: 15px; font-weight: 700; }
+
+  .calc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+  }
+  .calc-item:not(:last-child) { border-bottom: 1px solid var(--border-light); }
+  .calc-item-label { font-size: 13px; color: var(--text-secondary); }
+  .calc-item-value { font-size: 14px; font-weight: 600; font-family: 'Space Grotesk', sans-serif; }
+
+  .calc-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+    margin-top: 8px;
+    border-top: 2px solid var(--accent);
+  }
+  .calc-total-label { font-size: 15px; font-weight: 700; }
+  .calc-total-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ============ МОЇ АВТО ============ */
+  .my-car-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    gap: 14px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .my-car-card:hover { border-color: var(--border); }
+  .my-car-img {
+    width: 100px;
+    height: 80px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .my-car-info { flex: 1; min-width: 0; }
+  .my-car-name { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .my-car-vin { font-size: 11px; color: var(--text-tertiary); margin-bottom: 8px; font-family: monospace; }
+  .my-car-bottom { display: flex; justify-content: space-between; align-items: center; }
+  .my-car-price { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: var(--accent); }
+
+  .tracker-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--border-light);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .tracker-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* ============ ДЕТАЛІ АВТО ============ */
+  .detail-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding: 8px 0;
+  }
+  .detail-back i { font-size: 16px; }
+
+  .detail-img-wrap {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .detail-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+  .detail-img-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 16px 14px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+  }
+  .detail-status-badge { margin-bottom: 6px; }
+
+  .detail-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .detail-price {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .detail-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .detail-info-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .detail-info-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+  .detail-info-value { font-size: 14px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+
+  /* Трекер етапів */
+  .tracker-steps { margin-bottom: 20px; }
+  .tracker-step {
+    display: flex;
+    gap: 14px;
+    position: relative;
+    padding-bottom: 24px;
+  }
+  .tracker-step:last-child { padding-bottom: 0; }
+  .tracker-step::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border-light);
+  }
+  .tracker-step:last-child::before { display: none; }
+  .tracker-step.completed::before { background: var(--accent); }
+  .tracker-step.current::before {
+    background: linear-gradient(to bottom, var(--accent), var(--border-light));
+  }
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-light);
+    color: var(--text-tertiary);
+    z-index: 1;
+  }
+  .tracker-step.completed .step-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+  }
+  .tracker-step.current .step-dot {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .step-content { flex: 1; }
+  .step-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .step-desc { font-size: 12px; color: var(--text-secondary); }
+  .step-date { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+  /* Фото галерея */
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .photo-thumb {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    object-fit: cover;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid var(--border-light);
+  }
+  .photo-thumb:hover { border-color: var(--accent); transform: scale(1.02); }
+
+  .finance-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .finance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .finance-row:not(:last-child) { border-bottom: 1px solid var(--border-light); }
+  .finance-label { font-size: 13px; color: var(--text-secondary); }
+  .finance-value { font-size: 14px; font-weight: 600; font-family: 'Space Grotesk', sans-serif; }
+  .finance-value.paid { color: var(--accent); }
+  .finance-value.pending { color: var(--yellow); }
+
+  /* ============ ЧАТ ============ */
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 16px;
+  }
+  .chat-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--accent-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 16px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .chat-avatar .online-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border: 2px solid var(--bg-primary);
+    border-radius: 50%;
+  }
+  .chat-name { font-size: 15px; font-weight: 700; }
+  .chat-status { font-size: 12px; color: var(--accent); }
+
+  .chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+    min-height: 200px;
+  }
+  .msg {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .msg-in {
+    align-self: flex-start;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-bottom-left-radius: 4px;
+    color: var(--text-primary);
+  }
+  .msg-out {
+    align-self: flex-end;
+    background: var(--accent);
+    color: var(--bg-primary);
+    border-bottom-right-radius: 4px;
+  }
+  .msg-time {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    margin-top: 4px;
+  }
+  .msg-out .msg-time { color: rgba(0,0,0,0.4); }
+  .msg-img {
+    width: 200px;
+    border-radius: 10px;
+    margin-top: 6px;
+    display: block;
+  }
+
+  .chat-input-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+  }
+  .chat-input-wrap input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+  .chat-input-wrap input::placeholder { color: var(--text-tertiary); }
+  .chat-send {
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    color: var(--bg-primary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+  .chat-send:hover { transform: scale(1.05); }
+  .chat-attach {
+    width: 40px;
+    height: 40px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ============ ПРОФІЛЬ ============ */
+  .profile-header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-top: 10px;
+  }
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, var(--accent), #007A3D);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--bg-primary);
+    margin: 0 auto 12px;
+    box-shadow: 0 4px 24px var(--accent-glow);
+  }
+  .profile-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .profile-id { font-size: 13px; color: var(--text-secondary); }
+
+  .balance-card {
+    background: linear-gradient(135deg, #0a2e1a 0%, #061a0f 100%);
+    border: 1px solid rgba(0,210,106,0.25);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .balance-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(0,210,106,0.12), transparent);
+    border-radius: 50%;
+  }
+  .balance-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+  .balance-amount {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .balance-actions { display: flex; gap: 10px; }
+  .balance-actions .btn { flex: 1; padding: 12px; font-size: 13px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-secondary); }
+
+  .menu-list { margin-bottom: 20px; }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .menu-item:hover { border-color: var(--border); }
+  .menu-item:active { transform: scale(0.98); }
+  .menu-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .menu-text { flex: 1; }
+  .menu-text h4 { font-size: 14px; font-weight: 600; margin-bottom: 1px; }
+  .menu-text p { font-size: 12px; color: var(--text-secondary); }
+  .menu-arrow { color: var(--text-tertiary); font-size: 14px; }
+
+  /* ============ МОДАЛКА ФОТО ============ */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-img {
+    max-width: 95%;
+    max-height: 80%;
+    border-radius: 16px;
+    object-fit: contain;
+  }
+  .modal-close {
+    position: absolute;
+    top: 60px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Тост */
+  .toast {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast i { color: var(--accent); }
+
+  /* Пульсуючий індикатор */
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .pulse { animation: pulse 2s infinite; }
+
+  /* Плаваючі частинки на фоні */
+  .bg-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.07;
+    pointer-events: none;
+    z-index: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="app">
+  <!-- Фонові елементи -->
+  <div class="bg-glow" style="width:200px;height:200px;background:var(--accent);top:-50px;right:-60px;"></div>
+  <div class="bg-glow" style="width:160px;height:160px;background:var(--accent);bottom:100px;left:-40px;"></div>
+
+  <!-- Статусбар -->
+  <div class="status-bar">
+    <span class="time" id="statusTime">9:41</span>
+    <div class="status-icons">
+      <i class="fas fa-signal"></i>
+      <i class="fas fa-wifi"></i>
+      <i class="fas fa-battery-full"></i>
+    </div>
+  </div>
+
+  <!-- Контент -->
+  <div class="content-area">
+
+    <!-- ====== ГОЛОВНА ====== -->
+    <div class="page active" id="pageHome">
+      <div class="home-header">
+        <div>
+          <div class="greeting">Вітаємо</div>
+          <div class="username">Олександр К.</div>
+        </div>
+        <div class="avatar" onclick="navigateTo('pageProfile')">ОК</div>
+      </div>
+
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input class="input-field" type="text" placeholder="Знайти авто за маркою, VIN...">
+        <button class="filter-btn"><i class="fas fa-sliders-h"></i></button>
+      </div>
+
+      <div class="quick-actions">
+        <div class="quick-action" onclick="navigateTo('pageCalc')">
+          <div class="icon-wrap" style="background:var(--accent-dim);color:var(--accent);">
+            <i class="fas fa-calculator"></i>
+          </div>
+          <span>Калькулятор</span>
+        </div>
+        <div class="quick-action" onclick="navigateTo('pageMyCars')">
+          <div class="icon-wrap" style="background:var(--blue-dim);color:var(--blue);">
+            <i class="fas fa-car"></i>
+          </div>
+          <span>Мої авто</span>
+        </div>
+        <div class="quick-action" onclick="navigateTo('pageChat')">
+          <div class="icon-wrap" style="background:var(--orange-dim);color:var(--orange);">
+            <i class="fas fa-headset"></i>
+          </div>
+          <span>Підтримка</span>
+        </div>
+        <div class="quick-action" onclick="openTelegram()">
+          <div class="icon-wrap" style="background:var(--yellow-dim);color:var(--yellow);">
+            <i class="fab fa-telegram-plane"></i>
+          </div>
+          <span>Telegram</span>
+        </div>
+      </div>
+
+      <div class="tg-banner" onclick="openTelegram()">
+        <div class="tg-icon"><i class="fab fa-telegram-plane"></i></div>
+        <div class="tg-text">
+          <h4>AutoNex Telegram Бот</h4>
+          <p>Отримуйте актуальні пропозиції авто в дорозі та на аукціонах першими</p>
+        </div>
+        <i class="fas fa-chevron-right" style="color:var(--text-tertiary);margin-left:auto;font-size:14px;"></i>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div class="section-title" style="margin-bottom:0;">Гарячі пропозиції</div>
+        <span style="font-size:13px;color:var(--accent);cursor:pointer;font-weight:600;" onclick="navigateTo('pageCatalog')">Всі <i class="fas fa-arrow-right" style="font-size:11px;"></i></span>
+      </div>
+
+      <div class="cars-scroll" id="hotCars"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:24px 0 14px;">
+        <div class="section-title" style="margin-bottom:0;">Останні надходження</div>
+      </div>
+
+      <div id="recentCars"></div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- ====== КАТАЛОГ ====== -->
+    <div class="page" id="pageCatalog">
+      <div class="section-title">Каталог авто</div>
+      <div class="section-subtitle">Оберіть авто для детального огляду та розрахунку вартості</div>
+
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input class="input-field" type="text" placeholder="Пошук за маркою, моделью..." id="catalogSearch" oninput="filterCatalog()">
+        <button class="filter-btn"><i class="fas fa-sliders-h"></i></button>
+      </div>
+
+      <div class="filter-chips" id="filterChips">
+        <div class="filter-chip active" onclick="setFilter(this,'all')">Усі</div>
+        <div class="filter-chip" onclick="setFilter(this,'sedan')">Седан</div>
+        <div class="filter-chip" onclick="setFilter(this,'suv')">SUV</div>
+        <div class="filter-chip" onclick="setFilter(this,'electric')">Електро</div>
+        <div class="filter-chip" onclick="setFilter(this,'sport')">Спорт</div>
+        <div class="filter-chip" onclick="setFilter(this,'truck')">Пікап</div>
+      </div>
+
+      <div class="catalog-list" id="catalogList"></div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- ====== КАЛЬКУЛЯТОР ====== -->
+    <div class="page" id="pageCalc">
+      <div class="calc-header">
+        <h2>Калькулятор вартості</h2>
+        <p>Розрахуйте повну вартість авто з урахуванням усіх витрат</p>
+      </div>
+
+      <div class="calc-group">
+        <div class="calc-label"><i class="fas fa-car"></i> Марка та модель</div>
+        <select class="calc-select" id="calcBrand" onchange="recalc()">
+          <option value="">Оберіть авто</option>
+          <option value="35000">BMW 3 Series</option>
+          <option value="42000">BMW X5</option>
+          <option value="38000">Mercedes C-Class</option>
+          <option value="52000">Mercedes E-Class</option>
+          <option value="28000">Audi A4</option>
+          <option value="45000">Audi Q7</option>
+          <option value="40000">Tesla Model 3</option>
+          <option value="55000">Tesla Model Y</option>
+          <option value="48000">Porsche Cayenne</option>
+          <option value="60000">Porsche Macan</option>
+          <option value="32000">Toyota Camry</option>
+          <option value="38000">Toyota RAV4</option>
+          <option value="30000">Honda Accord</option>
+          <option value="35000">Honda CR-V</option>
+          <option value="50000">Ford F-150</option>
+        </select>
+      </div>
+
+      <div class="calc-row">
+        <div class="calc-group">
+          <div class="calc-label"><i class="fas fa-dollar-sign"></i> Вартість авто, $</div>
+          <input class="input-field" type="number" id="calcPrice" placeholder="35000" oninput="recalc()">
+        </div>
+        <div class="calc-group">
+          <div class="calc-label"><i class="fas fa-calendar"></i> Рік випуску</div>
+          <input class="input-field" type="number" id="calcYear" placeholder="2023" value="2023" oninput="recalc()">
+        </div>
+      </div>
+
+      <div class="calc-group">
+        <div class="calc-label"><i class="fas fa-gas-pump"></i> Тип палива</div>
+        <select class="calc-select" id="calcFuel" onchange="recalc()">
+          <option value="gasoline">Бензин</option>
+          <option value="diesel">Дизель</option>
+          <option value="electric">Електро</option>
+          <option value="hybrid">Гібрид</option>
+        </select>
+      </div>
+
+      <div class="calc-group">
+        <div class="calc-label"><i class="fas fa-volume"></i> Об'єм двигуна, л</div>
+        <input class="input-field" type="number" id="calcEngine" placeholder="2.0" step="0.1" oninput="recalc()">
+      </div>
+
+      <div class="calc-row">
+        <div class="calc-group">
+          <div class="calc-label"><i class="fas fa-ship"></i> Порт відправки</div>
+          <select class="calc-select" id="calcPort" onchange="recalc()">
+            <option value="1500">Нью-Йорк</option>
+            <option value="1200">Балтимор</option>
+            <option value="1800">Лос-Анджелес</option>
+            <option value="1400">Саванна</option>
+            <option value="1100">Х'юстон</option>
+          </select>
+        </div>
+        <div class="calc-group">
+          <div class="calc-label"><i class="fas fa-truck"></i> Доставка в Україну</div>
+          <select class="calc-select" id="calcDelivery" onchange="recalc()">
+            <option value="800">Одеса (морем)</option>
+            <option value="1200">Варшава (авто)</option>
+            <option value="1500">Краків (авто)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="calc-group">
+        <div class="calc-label"><i class="fas fa-cog"></i> Додаткові послуги</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="calcAuction" onchange="recalc()" style="accent-color:var(--accent);width:18px;height:18px;">
+            <span style="font-size:13px;">Аукціонний збір (5%)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="calcInsurance" onchange="recalc()" style="accent-color:var(--accent);width:18px;height:18px;">
+            <span style="font-size:13px;">Страхування ($400)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="calcInspection" onchange="recalc()" style="accent-color:var(--accent);width:18px;height:18px;">
+            <span style="font-size:13px;">Передпродажний огляд ($250)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="calc-result" id="calcResult" style="display:none;">
+        <div class="calc-result-header">
+          <div class="calc-result-title">Деталізація витрат</div>
+          <i class="fas fa-receipt" style="color:var(--accent);"></i>
+        </div>
+        <div id="calcItems"></div>
+        <div class="calc-total">
+          <div class="calc-total-label">Разом</div>
+          <div class="calc-total-value" id="calcTotal">$0</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="showToast('Заявку надіслано менеджеру')">
+          <i class="fas fa-paper-plane"></i> Надіслати заявку
+        </button>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- ====== МОЇ АВТО ====== -->
+    <div class="page" id="pageMyCars">
+      <div class="section-title">Мої авто</div>
+      <div class="section-subtitle">Відстежуйте статус ваших авто та етапи доставки</div>
+
+      <div class="filter-chips">
+        <div class="filter-chip active" onclick="filterMyCars(this,'all')">Усі</div>
+        <div class="filter-chip" onclick="filterMyCars(this,'transit')">В дорозі</div>
+        <div class="filter-chip" onclick="filterMyCars(this,'port')">На порту</div>
+        <div class="filter-chip" onclick="filterMyCars(this,'customs')">Митниця</div>
+        <div class="filter-chip" onclick="filterMyCars(this,'done')">Готові</div>
+      </div>
+
+      <div id="myCarsList"></div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- ====== ДЕТАЛІ АВТО ====== -->
+    <div class="page" id="pageDetail">
+      <button class="detail-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> Назад</button>
+      <div id="detailContent"></div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- ====== ЧАТ ====== -->
+    <div class="page" id="pageChat">
+      <div class="chat-header">
+        <div class="chat-avatar">
+          <i class="fas fa-headset"></i>
+          <div class="online-dot"></div>
+        </div>
+        <div>
+          <div class="chat-name">Технічна підтримка</div>
+          <div class="chat-status">Онлайн</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg msg-in">
+          <div>Вітаємо в AutoNex! Чим можемо допомогти?</div>
+          <div class="msg-time">10:00</div>
+        </div>
+        <div class="msg msg-out">
+          <div>Привіт! Хочу дізнатися статус мого BMW X5</div>
+          <div class="msg-time">10:01</div>
+        </div>
+        <div class="msg msg-in">
+          <div>За вашим BMW X5 2021, VIN: 5UXCR6C05M9B... Авто зараз на етапі митного оформлення в Одесі. Очікуваний термін — 2-3 робочих дні.</div>
+          <div class="msg-time">10:02</div>
+        </div>
+        <div class="msg msg-in">
+          <img class="msg-img" src="https://picsum.photos/seed/customs-bmw/400/250.jpg" alt="Фото авто">
+          <div class="msg-time">10:02</div>
+        </div>
+        <div class="msg msg-out">
+          <div>Дякую! А коли можна буде забрати?</div>
+          <div class="msg-time">10:05</div>
+        </div>
+        <div class="msg msg-in">
+          <div>Після завершення митного оформлення та оплати зборів, авто буде готове до видачі. Відправимо вам сповіщення.</div>
+          <div class="msg-time">10:06</div>
+        </div>
+      </div>
+
+      <div class="chat-input-wrap">
+        <button class="chat-attach" title="Прикріпити фото"><i class="fas fa-paperclip"></i></button>
+        <input type="text" placeholder="Введіть повідомлення..." id="chatInput" onkeydown="if(event.key==='Enter')sendMessage()">
+        <button class="chat-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- ====== ПРОФІЛЬ ====== -->
+    <div class="page" id="pageProfile">
+      <div class="profile-header">
+        <div class="profile-avatar">ОК</div>
+        <div class="profile-name">Олександр Коваленко</div>
+        <div class="profile-id">ID: AN-000847 &bull; Клієнт з 2023</div>
+      </div>
+
+      <div class="balance-card">
+        <div class="balance-label">Баланс рахунку</div>
+        <div class="balance-amount">$12,450</div>
+        <div class="balance-actions">
+          <button class="btn btn-primary" onclick="showToast('Заявку на поповнення створено')"><i class="fas fa-plus"></i> Поповнити</button>
+          <button class="btn btn-secondary" onclick="showToast('Історія транзакцій')"><i class="fas fa-history"></i> Історія</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-value" style="color:var(--accent);">14</div>
+          <div class="stat-label">Усього авто</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color:var(--yellow);">3</div>
+          <div class="stat-label">В дорозі</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color:var(--blue);">11</div>
+          <div class="stat-label">Отримано</div>
+        </div>
+      </div>
+
+      <div class="section-title">Налаштування</div>
+      <div class="menu-list">
+        <div class="menu-item" onclick="navigateTo('pageMyCars')">
+          <div class="menu-icon" style="background:var(--accent-dim);color:var(--accent);"><i class="fas fa-car"></i></div>
+          <div class="menu-text"><h4>Мої автомобілі</h4><p>3 авто в обробці</p></div>
+          <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+        <div class="menu-item" onclick="navigateTo('pageChat')">
+          <div class="menu-icon" style="background:var(--orange-dim);color:var(--orange);"><i class="fas fa-headset"></i></div>
+          <div class="menu-text"><h4>Підтримка</h4><p>Чат з менеджером</p></div>
+          <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+        <div class="menu-item" onclick="navigateTo('pageCalc')">
+          <div class="menu-icon" style="background:var(--blue-dim);color:var(--blue);"><i class="fas fa-calculator"></i></div>
+          <div class="menu-text"><h4>Калькулятор</h4><p>Розрахунок вартості</p></div>
+          <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+        <div class="menu-item" onclick="openTelegram()">
+          <div class="menu-icon" style="background:var(--yellow-dim);color:var(--yellow);"><i class="fab fa-telegram-plane"></i></div>
+          <div class="menu-text"><h4>Telegram бот</h4><p>Актуальні пропозиції</p></div>
+          <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon" style="background:rgba(142,142,147,0.12);color:var(--text-secondary);"><i class="fas fa-bell"></i></div>
+          <div class="menu-text"><h4>Сповіщення</h4><p>Push, Email, Telegram</p></div>
+          <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon" style="background:rgba(142,142,147,0.12);color:var(--text-secondary);"><i class="fas fa-file-alt"></i></div>
+          <div class="menu-text"><h4>Мої документи</h4><p>Договори, чеки, тайтли</p></div>
+          <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon" style="background:var(--red-dim);color:var(--red);"><i class="fas fa-sign-out-alt"></i></div>
+          <div class="menu-text"><h4>Вийти</h4><p>Завершити сеанс</p></div>
+          <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+
+  </div><!-- /content-area -->
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="nav-item active" data-page="pageHome" onclick="navTo(this)">
+      <i class="fas fa-home"></i>
+      <span>Головна</span>
+    </button>
+    <button class="nav-item" data-page="pageCatalog" onclick="navTo(this)">
+      <i class="fas fa-th-large"></i>
+      <span>Каталог</span>
+    </button>
+    <button class="nav-calc-btn" onclick="navigateTo('pageCalc')" title="Калькулятор">
+      <i class="fas fa-calculator"></i>
+    </button>
+    <button class="nav-item" data-page="pageMyCars" onclick="navTo(this)">
+      <i class="fas fa-car"></i>
+      <span>Мої авто</span>
+    </button>
+    <button class="nav-item" data-page="pageProfile" onclick="navTo(this)">
+      <i class="fas fa-user"></i>
+      <span>Профіль</span>
+    </button>
+  </div>
+
+  <!-- Модалка фото -->
+  <div class="modal-overlay" id="photoModal" onclick="closePhotoModal()">
+    <button class="modal-close"><i class="fas fa-times"></i></button>
+    <img class="modal-img" id="modalImg" src="" alt="Фото">
+  </div>
+
+  <!-- Тост -->
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastText"></span></div>
+
+</div><!-- /app-shell -->
+
+<script>
+// ===================== ДАНІ =====================
+const carsData = [
+  { id:1, name:'BMW M3', year:2020, price:48500, type:'sport', fuel:'Бензин', engine:'3.0', mileage:'34,200', vin:'WBS43AZ08L7K12345', location:'Нью-Йорк', img:'bmw-m3-2020', specs:['3.0L Twin-Turbo','473 к.с.','Автомат','Задній привід'] },
+  { id:2, name:'Mercedes-Benz C300', year:2021, price:42800, type:'sedan', fuel:'Бензин', engine:'2.0', mileage:'28,500', vin:'W1KZF8DB7MR156789', location:'Балтимор', img:'merc-c300-2021', specs:['2.0L Turbo','255 к.с.','Автомат','Задній привід'] },
+  { id:3, name:'BMW X5 xDrive40i', year:2021, price:56200, type:'suv', fuel:'Бензин', engine:'3.0', mileage:'41,800', vin:'5UXCR6C05M9B98765', location:'Лос-Анджелес', img:'bmw-x5-2021', specs:['3.0L Twin-Turbo','335 к.с.','Автомат','Повний привід'] },
+  { id:4, name:'Tesla Model 3', year:2022, price:39800, type:'electric', fuel:'Електро', engine:'—', mileage:'18,400', vin:'5YJ3E1EA7NF432109', location:'Саванна', img:'tesla-m3-2022', specs:['Dual Motor','346 к.с.','Автомат','Повний привід'] },
+  { id:5, name:'Audi Q7 55', year:2020, price:51200, type:'suv', fuel:'Дизель', engine:'3.0', mileage:'52,100', vin:'WA1BRAF26MD234567', location:'Х'юстон', img:'audi-q7-2020', specs:['3.0L TDI','282 к.с.','Автомат','Повний привід'] },
+  { id:6, name:'Porsche Cayenne', year:2021, price:72500, type:'suv', fuel:'Бензин', engine:'3.0', mileage:'22,600', vin:'WP1BF2AY1MDA56789', location:'Нью-Йорк', img:'porsche-cayenne-2021', specs:['3.0L Turbo','335 к.с.','Автомат','Повний привід'] },
+  { id:7, name:'Toyota Camry SE', year:2022, price:28900, type:'sedan', fuel:'Бензин', engine:'2.5', mileage:'15,300', vin:'4T1K61AK5NU123456', location:'Саванна', img:'toyota-camry-2022', specs:['2.5L','203 к.с.','Автомат','Передній привід'] },
+  { id:8, name:'Ford F-150 XLT', year:2021, price:45600, type:'truck', fuel:'Бензин', engine:'3.5', mileage:'38,700', vin:'1FTFW1E85MFA78901', location:'Х'юстон', img:'ford-f150-2021', specs:['3.5L EcoBoost','400 к.с.','Автомат','Повний привід'] },
+  { id:9, name:'Tesla Model Y', year:2023, price:48200, type:'electric', fuel:'Електро', engine:'—', mileage:'8,200', vin:'7SAYGDEE5PA234567', location:'Лос-Анджелес', img:'tesla-my-2023', specs:['Long Range','384 к.с.','Автомат','Повний привід'] },
+  { id:10, name:'Honda CR-V Hybrid', year:2022, price:33500, type:'suv', fuel:'Гібрид', engine:'2.0', mileage:'21,100', vin:'2HKRW2H50NH345678', location:'Балтимор', img:'honda-crv-2022', specs:['2.0L Hybrid','204 к.с.','e-CVT','Повний привід'] },
+];
+
+const myCarsData = [
+  { id:3, name:'BMW X5 xDrive40i', year:2021, price:56200, status:'customs', statusText:'Митниця', progress:75, paid:42000, remaining:14200, manager:'Андрій М.', vin:'5UXCR6C05M9B98765', img:'bmw-x5-2021',
+    tracker:[
+      {title:'Купівля на аукціоні',desc:'Copart, лот #4287561',date:'15.01.2025',done:true},
+      {title:'Доставка до порту',desc:'Лос-Анджелес → Одеса',date:'22.01.2025',done:true},
+      {title:'Морська доставка',desc:'Контейнер #MSKU-2847561',date:'08.02.2025',done:true},
+      {title:'Митне оформлення',desc:'Очікується завершення',date:'Очікується',current:true},
+      {title:'Видача клієнту',desc:'—',date:'—',done:false},
+    ]
+  },
+  { id:4, name:'Tesla Model 3', year:2022, price:39800, status:'transit', statusText:'В дорозі', progress:45, paid:30000, remaining:9800, manager:'Олена К.', vin:'5YJ3E1EA7NF432109', img:'tesla-m3-2022',
+    tracker:[
+      {title:'Купівля на аукціоні',desc:'IAAI, лот #7192834',date:'28.01.2025',done:true},
+      {title:'Доставка до порту',desc:'Саванна → Одеса',date:'05.02.2025',done:true},
+      {title:'Морська доставка',desc:'Контейнер #EGLV-5512387',date:'У дорозі',current:true},
+      {title:'Митне оформлення',desc:'—',date:'—',done:false},
+      {title:'Видача клієнту',desc:'—',date:'—',done:false},
+    ]
+  },
+  { id:6, name:'Porsche Cayenne', year:2021, price:72500, status:'port', statusText:'На порту', progress:60, paid:55000, remaining:17500, manager:'Андрій М.', vin:'WP1BF2AY1MDA56789', img:'porsche-cayenne-2021',
+    tracker:[
+      {title:'Купівля на аукціоні',desc:'Copart, лот #3159284',date:'10.01.2025',done:true},
+      {title:'Доставка до порту',desc:'Нью-Йорк → Одеса',date:'18.01.2025',done:true},
+      {title:'Морська доставка',desc:'Контейнер #MAEU-8823451',date:'Прибув 12.02',done:true},
+      {title:'Розвантаження та огляд',desc:'Порт Одеса',date:'Працюємо',current:true},
+      {title:'Митне оформлення',desc:'—',date:'—',done:false},
+      {title:'Видача клієнту',desc:'—',date:'—',done:false},
+    ]
+  },
+];
+
+// ===================== НАВІГАЦІЯ =====================
+let currentPage = 'pageHome';
+let pageHistory = ['pageHome'];
+let currentFilter = 'all';
+
+function navigateTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  pageHistory.push(pageId);
+  currentPage = pageId;
+
+  // Оновити навбар
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.page === pageId);
+  });
+
+  // Прокрутити вгору
+  document.getElementById(pageId).scrollTop = 0;
+}
+
+function navTo(btn) {
+  navigateTo(btn.dataset.page);
+}
+
+function goBack() {
+  pageHistory.pop();
+  const prev = pageHistory[pageHistory.length - 1] || 'pageHome';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(prev).classList.add('active');
+  currentPage = prev;
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.page === prev);
+  });
+}
+
+// ===================== ГОЛОВНА — РЕНДЕР =====================
+function renderHome() {
+  // Гарячі пропозиції (горизонтальний скрол)
+  const hot = [carsData[2], carsData[5], carsData[8], carsData[0]];
+  document.getElementById('hotCars').innerHTML = hot.map(c => `
+    <div class="car-card" onclick="openDetail(${c.id})">
+      <img class="car-card-img" src="https://picsum.photos/seed/${c.img}/520/320.jpg" alt="${c.name}" loading="lazy">
+      <div class="car-card-body">
+        <div class="car-card-top">
+          <div>
+            <div class="car-card-name">${c.name}</div>
+            <div class="car-card-year">${c.year} &bull; ${c.fuel}</div>
+          </div>
+          <span class="badge badge-green">${c.type === 'electric' ? 'Електро' : c.type === 'sport' ? 'Спорт' : c.type === 'suv' ? 'SUV' : 'Седан'}</span>
+        </div>
+        <div class="car-card-bottom">
+          <div class="car-card-price">$${c.price.toLocaleString()}</div>
+          <div class="car-card-loc"><i class="fas fa-map-marker-alt"></i> ${c.location}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Останні надходження
+  const recent = [carsData[1], carsData[4], carsData[6], carsData[7], carsData[9]];
+  document.getElementById('recentCars').innerHTML = recent.map(c => `
+    <div class="car-card" onclick="openDetail(${c.id})" style="display:flex;gap:14px;">
+      <img class="car-card-img" src="https://picsum.photos/seed/${c.img}/300/300.jpg" alt="${c.name}" style="width:120px;height:100px;flex-shrink:0;border-radius:14px;" loading="lazy">
+      <div class="car-card-body" style="flex:1;min-width:0;padding:4px 0;">
+        <div class="car-card-name" style="font-size:15px;">${c.name}</div>
+        <div class="car-card-year">${c.year} &bull; ${c.engine}L &bull; ${c.mileage} км</div>
+        <div class="car-card-specs" style="border:none;margin:0;padding:0;margin-top:8px;">
+          <span class="car-spec"><i class="fas fa-gas-pump"></i>${c.fuel}</span>
+          <span class="car-spec"><i class="fas fa-tachometer-alt"></i>${c.specs[1]}</span>
+        </div>
+        <div class="car-card-bottom" style="margin-top:6px;">
+          <div class="car-card-price" style="font-size:16px;">$${c.price.toLocaleString()}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== КАТАЛОГ =====================
+function renderCatalog() {
+  const search = (document.getElementById('catalogSearch')?.value || '').toLowerCase();
+  let filtered = carsData.filter(c => {
+    const matchSearch = !search || c.name.toLowerCase().includes(search) || c.vin.toLowerCase().includes(search);
+    const matchFilter = currentFilter === 'all' || c.type === currentFilter;
+    return matchSearch && matchFilter;
+  });
+  document.getElementById('catalogList').innerHTML = filtered.length ? filtered.map(c => `
+    <div class="car-card" onclick="openDetail(${c.id})">
+      <img class="car-card-img" src="https://picsum.photos/seed/${c.img}/600/340.jpg" alt="${c.name}" loading="lazy">
+      <div class="car-card-body">
+        <div class="car-card-top">
+          <div>
+            <div class="car-card-name">${c.name} <span style="color:var(--text-secondary);font-weight:400;">${c.year}</span></div>
+          </div>
+          <span class="badge badge-green">$${c.price.toLocaleString()}</span>
+        </div>
+        <div class="car-card-bottom" style="margin-bottom:0;">
+          <div class="car-card-loc"><i class="fas fa-map-marker-alt"></i> ${c.location}</div>
+          <div class="car-card-loc"><i class="fas fa-road"></i> ${c.mileage} км</div>
+        </div>
+        <div class="car-card-specs">
+          <span class="car-spec"><i class="fas fa-gas-pump"></i>${c.fuel}</span>
+          <span class="car-spec"><i class="fas fa-tachometer-alt"></i>${c.specs[1]}</span>
+          <span class="car-spec"><i class="fas fa-cog"></i>${c.specs[2]}</span>
+          <span class="car-spec"><i class="fas fa-car-side"></i>${c.specs[3]}</span>
+        </div>
+      </div>
+    </div>
+  `).join('') : '<div style="text-align:center;padding:40px 0;color:var(--text-secondary);"><i class="fas fa-search" style="font-size:32px;margin-bottom:12px;display:block;color:var(--text-tertiary);"></i>Авто не знайдено</div>';
+}
+
+function setFilter(el, filter) {
+  document.querySelectorAll('#filterChips .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = filter;
+  renderCatalog();
+}
+
+function filterCatalog() { renderCatalog(); }
+
+// ===================== КАЛЬКУЛЯТОР =====================
+function recalc() {
+  const brandSel = document.getElementById('calcBrand');
+  const priceInput = document.getElementById('calcPrice');
+  // Автоматичне заповнення ціни при виборі бренду
+  if (brandSel.value && !priceInput.value) {
+    priceInput.value = brandSel.value;
+  }
+
+  const price = parseFloat(priceInput.value) || 0;
+  const year = parseInt(document.getElementById('calcYear').value) || 2023;
+  const fuel = document.getElementById('calcFuel').value;
+  const engine = parseFloat(document.getElementById('calcEngine').value) || 0;
+  const portCost = parseInt(document.getElementById('calcPort').value) || 0;
+  const deliveryCost = parseInt(document.getElementById('calcDelivery').value) || 0;
+  const auction = document.getElementById('calcAuction').checked;
+  const insurance = document.getElementById('calcInsurance').checked;
+  const inspection = document.getElementById('calcInspection').checked;
+
+  if (price <= 0) {
+    document.getElementById('calcResult').style.display = 'none';
+    return;
+  }
+
+  // Розрахунок митних зборів (спрощена формула для України)
+  const age = Math.max(0, 2025 - year);
+  const baseExcise = fuel === 'electric' ? 0 : fuel === 'hybrid' ? 50 : engine <= 1.0 ? 50 : engine <= 1.5 ? 100 : engine <= 2.0 ? 150 : engine <= 3.0 ? 250 : 500;
+  const excise = baseExcise * (age + 1) * Math.ceil(engine * 1000);
+  const vat = Math.round((price + excise) * 0.2);
+  const pensionFee = fuel === 'electric' ? 0 : Math.round(price * 0.03);
+  const customsClearance = 350;
+
+  const auctionFee = auction ? Math.round(price * 0.05) : 0;
+  const insuranceCost = insurance ? 400 : 0;
+  const inspectionCost = inspection ? 250 : 0;
+
+  const items = [
+    { label: 'Вартість авто', value: price, highlight: false },
+    { label: 'Доставка до порту', value: portCost, highlight: false },
+    { label: 'Морська / авто доставка', value: deliveryCost, highlight: false },
+    { label: 'Аукціонний збір', value: auctionFee, highlight: false },
+    { label: 'Страхування', value: insuranceCost, highlight: false },
+    { label: 'Передпродажний огляд', value: inspectionCost, highlight: false },
+    { label: 'Акцизний збір', value: excise, highlight: true },
+    { label: 'ПДВ (20%)', value: vat, highlight: true },
+    { label: 'Збір до ПФ (3%)', value: pensionFee, highlight: true },
+    { label: 'Послуги митного брокера', value: customsClearance, highlight: false },
+  ];
+
+  const total = items.reduce((s, i) => s + i.value, 0);
+
+  document.getElementById('calcItems').innerHTML = items.filter(i => i.value > 0).map(i => `
+    <div class="calc-item">
+      <div class="calc-item-label">${i.label}</div>
+      <div class="calc-item-value" ${i.highlight ? 'style="color:var(--yellow);"' : ''}>$${i.value.toLocaleString()}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('calcTotal').textContent = '$' + total.toLocaleString();
+  document.getElementById('calcResult').style.display = 'block';
+}
+
+// ===================== МОЇ АВТО =====================
+function renderMyCars(filter = 'all') {
+  let filtered = myCarsData;
+  if (filter !== 'all') filtered = myCarsData.filter(c => c.status === filter);
+
+  document.getElementById('myCarsList').innerHTML = filtered.length ? filtered.map(c => {
+    const statusClass = c.status === 'transit' ? 'badge-blue' : c.status === 'port' ? 'badge-orange' : c.status === 'customs' ? 'badge-yellow' : 'badge-green';
+    const progressColor = c.status === 'transit' ? 'var(--blue)' : c.status === 'port' ? 'var(--orange)' : c.status === 'customs' ? 'var(--yellow)' : 'var(--accent)';
+    return `
+    <div class="my-car-card" onclick="openMyCarDetail(${c.id})">
+      <img class="my-car-img" src="https://picsum.photos/seed/${c.img}/200/160.jpg" alt="${c.name}" loading="lazy">
+      <div class="my-car-info">
+        <div class="my-car-name">${c.name} <span style="color:var(--text-secondary);font-weight:400;font-size:13px;">${c.year}</span></div>
+        <div class="my-car-vin">${c.vin}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span class="badge ${statusClass}">${c.statusText}</span>
+          <span style="font-size:11px;color:var(--text-tertiary);">${c.progress}%</span>
+        </div>
+        <div class="tracker-bar">
+          <div class="tracker-fill" style="width:${c.progress}%;background:${progressColor};"></div>
+        </div>
+        <div class="my-car-bottom" style="margin-top:8px;">
+          <div class="my-car-price">$${c.price.toLocaleString()}</div>
+          <span style="font-size:11px;color:var(--text-tertiary);">Менеджер: ${c.manager}</span>
+        </div>
+      </div>
+    </div>
+  `}).join('') : '<div style="text-align:center;padding:40px 0;color:var(--text-secondary);"><i class="fas fa-car" style="font-size:32px;margin-bottom:12px;display:block;color:var(--text-tertiary);"></i>Немає авто з таким статусом</div>';
+}
+
+function filterMyCars(el, filter) {
+  el.parentElement.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderMyCars(filter);
+}
+
+// ===================== ДЕТАЛІ АВТО =====================
+function openDetail(carId) {
+  const c = carsData.find(x => x.id === carId);
+  if (!c) return;
+  const photos = Array.from({length:6}, (_, i) => `https://picsum.photos/seed/${c.img}-photo${i}/400/400.jpg`);
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-img-wrap">
+      <img class="detail-img" src="https://picsum.photos/seed/${c.img}/800/440.jpg" alt="${c.name}" loading="lazy">
+      <div class="detail-img-overlay">
+        <span class="badge badge-green detail-status-badge">Доступне</span>
+      </div>
+    </div>
+    <div class="detail-title">${c.name} ${c.year}</div>
+    <div class="detail-price">$${c.price.toLocaleString()}</div>
+
+    <div class="detail-info-grid">
+      <div class="detail-info-item">
+        <div class="detail-info-label">VIN</div>
+        <div class="detail-info-value" style="font-size:11px;font-family:monospace;">${c.vin}</div>
+      </div>
+      <div class="detail-info-item">
+        <div class="detail-info-label">Пробіг</div>
+        <div class="detail-info-value">${c.mileage} км</div>
+      </div>
+      <div class="detail-info-item">
+        <div class="detail-info-label">Паливо</div>
+        <div class="detail-info-value">${c.fuel}</div>
+      </div>
+      <div class="detail-info-item">
+        <div class="detail-info-label">Двигун</div>
+        <div class="detail-info-value">${c.engine}L</div>
+      </div>
+      <div class="detail-info-item">
+        <div class="detail-info-label">Потужність</div>
+        <div class="detail-info-value">${c.specs[1]}</div>
+      </div>
+      <div class="detail-info-item">
+        <div class="detail-info-label">Привід</div>
+        <div class="detail-info-value">${c.specs[3]}</div>
+      </div>
+    </div>
+
+    <div class="section-title">Фото</div>
+    <div class="photos-grid">
+      ${photos.map(p => `<img class="photo-thumb" src="${p}" alt="Фото" loading="lazy" onclick="openPhotoModal('${p}')">`).join('')}
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="showToast('Заявку надіслано')"><i class="fas fa-shopping-cart"></i> Замовити</button>
+      <button class="btn btn-outline" style="flex:1;" onclick="navigateTo('pageCalc')"><i class="fas fa-calculator"></i> Розрахувати</button>
+    </div>
+  `;
+  navigateTo('pageDetail');
+}
+
+function openMyCarDetail(carId) {
+  const c = myCarsData.find(x => x.id === carId);
+  if (!c) return;
+  const photos = Array.from({length:6}, (_, i) => `https://picsum.photos/seed/${c.img}-stage${i}/400/400.jpg`);
+  const statusClass = c.status === 'transit' ? 'badge-blue' : c.status === 'port' ? 'badge-orange' : c.status === 'customs' ? 'badge-yellow' : 'badge-green';
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-img-wrap">
+      <img class="detail-img" src="https://picsum.photos/seed/${c.img}/800/440.jpg" alt="${c.name}" loading="lazy">
+      <div class="detail-img-overlay">
+        <span class="badge ${statusClass} detail-status-badge">${c.statusText}</span>
+      </div>
+    </div>
+    <div class="detail-title">${c.name} ${c.year}</div>
+    <div class="detail-price">$${c.price.toLocaleString()}</div>
+
+    <div class="detail-info-grid">
+      <div class="detail-info-item">
+        <div class="detail-info-label">VIN</div>
+        <div class="detail-info-value" style="font-size:11px;font-family:monospace;">${c.vin}</div>
+      </div>
+      <div class="detail-info-item">
+        <div class="detail-info-label">Менеджер</div>
+        <div class="detail-info-value">${c.manager}</div>
+      </div>
+    </div>
+
+    <div class="section-title">Трекер доставки</div>
+    <div class="tracker-steps">
+      ${c.tracker.map(s => `
+        <div class="tracker-step ${s.done ? 'completed' : ''} ${s.current ? 'current' : ''}">
+          <div class="step-dot">
+            ${s.done ? '<i class="fas fa-check"></i>' : s.current ? '<i class="fas fa-spinner fa-spin" style="font-size:12px;"></i>' : '<i class="fas fa-circle" style="font-size:6px;"></i>'}
+          </div>
+          <div class="step-content">
+            <div class="step-title">${s.title}</div>
+            <div class="step-desc">${s.desc}</div>
+            <div class="step-date">${s.date}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-title">Фото автомобіля</div>
+    <div class="photos-grid">
+      ${photos.map(p => `<img class="photo-thumb" src="${p}" alt="Фото" loading="lazy" onclick="openPhotoModal('${p}')">`).join('')}
+    </div>
+
+    <div class="section-title">Взаєморозрахунки</div>
+    <div class="finance-card">
+      <div class="finance-row">
+        <div class="finance-label">Загальна вартість</div>
+        <div class="finance-value">$${c.price.toLocaleString()}</div>
+      </div>
+      <div class="finance-row">
+        <div class="finance-label">Сплачено</div>
+        <div class="finance-value paid">$${c.paid.toLocaleString()}</div>
+      </div>
+      <div class="finance-row">
+        <div class="finance-label">Залишок</div>
+        <div class="finance-value pending">$${c.remaining.toLocaleString()}</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="showToast('Запит на оплату надіслано')"><i class="fas fa-credit-card"></i> Оплатити залишок</button>
+  `;
+  navigateTo('pageDetail');
+}
+
+// ===================== ЧАТ =====================
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+  const msgDiv = document.createElement('div');
+  msgDiv.className = 'msg msg-out';
+  msgDiv.innerHTML = `<div>${text}</div><div class="msg-time">${time}</div>`;
+  document.getElementById('chatMessages').appendChild(msgDiv);
+  input.value = '';
+
+  // Прокрутити вниз
+  const container = document.getElementById('chatMessages');
+  container.scrollTop = container.scrollHeight;
+
+  // Автовідповідь
+  setTimeout(() => {
+    const replies = [
+      'Дякую за звернення! Зараз перевірю інформацію та повернусь до вас.',
+      'Окей, передав ваше запитання менеджеру. Очікуйте відповідь протягом 10 хвилин.',
+      'Зрозуміло. Відкриваю вашу картку клієнта для уточнення деталей.',
+      'Прийнято! Ми вже працюємо над вашим запитом. Додаткова інформація буде надіслана в чат.',
+    ];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    const replyDiv = document.createElement('div');
+    replyDiv.className = 'msg msg-in';
+    replyDiv.innerHTML = `<div>${reply}</div><div class="msg-time">${time}</div>`;
+    container.appendChild(replyDiv);
+    container.scrollTop = container.scrollHeight;
+  }, 1200);
+}
+
+// ===================== МОДАЛКА ФОТО =====================
+function openPhotoModal(src) {
+  document.getElementById('modalImg').src = src;
+  document.getElementById('photoModal').classList.add('active');
+}
+function closePhotoModal() {
+  document.getElementById('photoModal').classList.remove('active');
+}
+
+// ===================== ТОСТ =====================
+function showToast(text) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===================== TELEGRAM =====================
+function openTelegram() {
+  showToast('Перехід до Telegram бота AutoNex');
+  // В реальному додатку: window.open('https://t.me/AutoNexBot', '_blank');
+}
+
+// ===================== ГОДИННИК =====================
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('statusTime').textContent = h + ':' + m;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// ===================== ІНІЦІАЛІЗАЦІЯ =====================
+renderHome();
+renderCatalog();
+renderMyCars();
+</script>
+</body>
+</html>

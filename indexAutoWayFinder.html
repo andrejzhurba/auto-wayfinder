@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoImport — Доставка авто з США та Європи</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: { 50:'#eff6ff', 100:'#dbeafe', 200:'#bfdbfe', 300:'#93c5fd', 400:'#60a5fa', 500:'#0091FF', 600:'#0070E0', 700:'#005BBF', 800:'#00449E', 900:'#003080' },
+            dark: { 800:'#0F1115', 700:'#1a1d24', 600:'#22262F', 500:'#2a2f3a' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#0F1115; color:#fff; }
+    .hero-gradient { background: linear-gradient(135deg, rgba(0,145,255,0.15) 0%, rgba(0,0,0,0.8) 50%, rgba(0,0,0,0.95) 100%); }
+    .card-glow:hover { box-shadow: 0 0 30px rgba(0,145,255,0.15); }
+    .stat-card { background: linear-gradient(135deg, rgba(0,145,255,0.1), rgba(255,255,255,0.03)); }
+    .step-line::after { content:''; position:absolute; top:24px; left:100%; width:100%; height:2px; background:linear-gradient(90deg,#0091FF,transparent); }
+    .step-line:last-child::after { display:none; }
+    @keyframes fadeInUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes countUp { from { opacity:0; transform:scale(0.5); } to { opacity:1; transform:scale(1); } }
+    @keyframes slideIn { from { opacity:0; transform:translateX(-20px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+    .animate-fadeInUp { animation: fadeInUp 0.8s ease-out forwards; }
+    .animate-countUp { animation: countUp 0.6s ease-out forwards; }
+    .animate-slideIn { animation: slideIn 0.6s ease-out forwards; }
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .delay-100 { animation-delay:0.1s; }
+    .delay-200 { animation-delay:0.2s; }
+    .delay-300 { animation-delay:0.3s; }
+    .delay-400 { animation-delay:0.4s; }
+    .glass { background:rgba(255,255,255,0.05); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.1); }
+    .glass-strong { background:rgba(255,255,255,0.08); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.15); }
+    input[type="range"] { -webkit-appearance:none; appearance:none; height:6px; border-radius:3px; background:#2a2f3a; outline:none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; background:#0091FF; cursor:pointer; box-shadow:0 0 10px rgba(0,145,255,0.5); }
+    .tracking-input:focus { box-shadow:0 0 0 3px rgba(0,145,255,0.3); }
+    ::-webkit-scrollbar { width:8px; }
+    ::-webkit-scrollbar-track { background:#0F1115; }
+    ::-webkit-scrollbar-thumb { background:#2a2f3a; border-radius:4px; }
+    ::-webkit-scrollbar-thumb:hover { background:#3a3f4a; }
+    .mobile-menu { transform:translateX(100%); transition:transform 0.3s ease; }
+    .mobile-menu.open { transform:translateX(0); }
+    .toast { transform:translateY(100px); opacity:0; transition:all 0.4s ease; }
+    .toast.show { transform:translateY(0); opacity:1; }
+  </style>
+</head>
+<body>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast fixed bottom-6 right-6 z-[100] glass-strong rounded-xl px-6 py-4 flex items-center gap-3 max-w-sm">
+  <iconify-icon icon="lucide:check-circle" class="text-green-400 text-xl flex-shrink-0"></iconify-icon>
+  <span id="toast-text" class="text-sm"></span>
+</div>
+
+<!-- Navigation -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2">
+      <div class="w-9 h-9 bg-brand-500 rounded-lg flex items-center justify-center">
+        <iconify-icon icon="lucide:car" class="text-white text-lg"></iconify-icon>
+      </div>
+      <span class="text-lg font-semibold tracking-tight">Auto<span class="text-brand-500">Import</span></span>
+    </a>
+
+    <!-- Desktop Menu -->
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#services" class="text-sm text-slate-300 hover:text-white transition-colors" data-i18n="nav_services">Послуги</a>
+      <a href="#steps" class="text-sm text-slate-300 hover:text-white transition-colors" data-i18n="nav_how">Як це працює</a>
+      <a href="#calculator" class="text-sm text-slate-300 hover:text-white transition-colors" data-i18n="nav_calc">Калькулятор</a>
+      <a href="#tracking" class="text-sm text-slate-300 hover:text-white transition-colors" data-i18n="nav_track">Трекінг</a>
+      <a href="#reviews" class="text-sm text-slate-300 hover:text-white transition-colors" data-i18n="nav_reviews">Відгуки</a>
+    </div>
+
+    <!-- Right Side -->
+    <div class="flex items-center gap-3">
+      <!-- Language Switcher -->
+      <div class="relative">
+        <button id="langBtn" class="flex items-center gap-1.5 text-sm text-slate-300 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-white/5">
+          <iconify-icon icon="lucide:globe-2" class="text-base"></iconify-icon>
+          <span id="langLabel">UA</span>
+          <iconify-icon icon="lucide:chevron-down" class="text-xs"></iconify-icon>
+        </button>
+        <div id="langDropdown" class="hidden absolute top-full right-0 mt-2 glass-strong rounded-xl overflow-hidden min-w-[120px]">
+          <button onclick="setLang('ua')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-white/10 transition-colors flex items-center gap-2">
+            <span class="text-base">🇺🇦</span> Українська
+          </button>
+          <button onclick="setLang('en')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-white/10 transition-colors flex items-center gap-2">
+            <span class="text-base">🇺🇸</span> English
+          </button>
+        </div>
+      </div>
+
+      <!-- CTA Button -->
+      <a href="#calculator" class="hidden sm:flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium px-5 py-2 rounded-lg transition-all hover:shadow-lg hover:shadow-brand-500/25">
+        <span data-i18n="nav_cta">Розрахувати</span>
+        <iconify-icon icon="lucide:arrow-right" class="text-sm"></iconify-icon>
+      </a>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobileMenuBtn" class="md:hidden text-slate-300 hover:text-white p-1">
+        <iconify-icon icon="lucide:menu" class="text-2xl"></iconify-icon>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="mobile-menu fixed top-0 right-0 bottom-0 w-72 bg-dark-800/95 backdrop-blur-xl z-[60] p-6">
+  <div class="flex justify-between items-center mb-8">
+    <span class="text-lg font-semibold">Меню</span>
+    <button id="mobileMenuClose" class="text-slate-400 hover:text-white">
+      <iconify-icon icon="lucide:x" class="text-2xl"></iconify-icon>
+    </button>
+  </div>
+  <div class="flex flex-col gap-4">
+    <a href="#services" onclick="closeMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-2" data-i18n="nav_services">Послуги</a>
+    <a href="#steps" onclick="closeMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-2" data-i18n="nav_how">Як це працює</a>
+    <a href="#calculator" onclick="closeMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-2" data-i18n="nav_calc">Калькулятор</a>
+    <a href="#tracking" onclick="closeMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-2" data-i18n="nav_track">Трекінг</a>
+    <a href="#reviews" onclick="closeMobileMenu()" class="text-slate-300 hover:text-white transition-colors py-2" data-i18n="nav_reviews">Відгуки</a>
+    <hr class="border-white/10 my-2">
+    <a href="#calculator" onclick="closeMobileMenu()" class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium px-5 py-3 rounded-lg transition-all text-center" data-i18n="nav_cta">Розрахувати</a>
+    <a href="#cabinet" onclick="closeMobileMenu()" class="glass text-white text-sm font-medium px-5 py-3 rounded-lg transition-all text-center" data-i18n="nav_cabinet">Особистий кабінет</a>
+  </div>
+</div>
+<div id="mobileOverlay" class="hidden fixed inset-0 bg-black/50 z-[55]" onclick="closeMobileMenu()"></div>
+
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center overflow-hidden">
+  <!-- Background Image -->
+  <div class="absolute inset-0">
+    <img src="https://picsum.photos/seed/carrier-truck-highway/1920/1080.jpg" alt="Auto Transport" class="w-full h-full object-cover">
+    <div class="hero-gradient absolute inset-0"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-dark-800 via-transparent to-dark-800/50"></div>
+  </div>
+
+  <div class="relative max-w-7xl mx-auto px-6 pt-24 pb-16 w-full">
+    <div class="max-w-3xl">
+      <!-- Badge -->
+      <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 mb-6 animate-fadeInUp">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        <span class="text-xs font-medium text-slate-300" data-i18n="hero_badge">Надійна доставка авто під ключ</span>
+      </div>
+
+      <!-- Heading -->
+      <h1 class="text-4xl sm:text-5xl lg:text-7xl font-semibold leading-[1.1] tracking-tight mb-6 animate-fadeInUp delay-100">
+        <span data-i18n="hero_title_1">Доставляємо авто</span><br>
+        <span class="text-brand-500" data-i18n="hero_title_2">з США та Європи</span><br>
+        <span data-i18n="hero_title_3">під ключ</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="text-lg text-slate-400 max-w-xl mb-8 animate-fadeInUp delay-200" data-i18n="hero_sub">
+        Повний цикл: підбір, покупка, доставка, розмитнення та реєстрація. Ви отримуєте авто готове до експлуатації.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="flex flex-wrap gap-4 mb-12 animate-fadeInUp delay-300">
+        <a href="#calculator" class="flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-medium px-8 py-3.5 rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/25">
+          <iconify-icon icon="lucide:calculator" class="text-lg"></iconify-icon>
+          <span data-i18n="hero_cta1">Розрахувати вартість</span>
+        </a>
+        <a href="#tracking" class="flex items-center gap-2 glass hover:bg-white/10 text-white font-medium px-8 py-3.5 rounded-xl transition-all">
+          <iconify-icon icon="lucide:map-pin" class="text-lg"></iconify-icon>
+          <span data-i18n="hero_cta2">Відстежити авто</span>
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-4 max-w-lg animate-fadeInUp delay-400">
+        <div class="stat-card rounded-2xl p-4 text-center">
+          <div class="text-2xl sm:text-3xl font-semibold text-brand-400">5-7</div>
+          <div class="text-xs text-slate-400 mt-1" data-i18n="hero_stat1">днів по Європі</div>
+        </div>
+        <div class="stat-card rounded-2xl p-4 text-center">
+          <div class="text-2xl sm:text-3xl font-semibold text-brand-400">25-35</div>
+          <div class="text-xs text-slate-400 mt-1" data-i18n="hero_stat2">днів з США</div>
+        </div>
+        <div class="stat-card rounded-2xl p-4 text-center">
+          <div class="text-2xl sm:text-3xl font-semibold text-brand-400">500+</div>
+          <div class="text-xs text-slate-400 mt-1" data-i18n="hero_stat3">авто доставлено</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll Indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-float">
+    <iconify-icon icon="lucide:chevrons-down" class="text-brand-500/50 text-2xl"></iconify-icon>
+  </div>
+</section>
+
+<!-- Services Section -->
+<section id="services" class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <span class="text-brand-500 text-sm font-semibold tracking-widest uppercase" data-i18n="services_label">Послуги</span>
+      <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mt-3" data-i18n="services_title">Повний спектр послуг імпорту</h2>
+      <p class="text-slate-400 mt-4 max-w-2xl mx-auto" data-i18n="services_sub">Ми беремо на себе всі етапи — від підбору авто до передачі ключів</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Card 1 -->
+      <div class="glass rounded-2xl p-8 card-glow transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <iconify-icon icon="lucide:search" class="text-brand-500 text-2xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-semibold mb-3" data-i18n="s1_title">Підбір авто</h3>
+        <p class="text-slate-400 text-sm leading-relaxed" data-i18n="s1_desc">Шукаємо найкращі пропозиції на аукціонах USA та Європи з урахуванням ваших побажань та бюджету.</p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="glass rounded-2xl p-8 card-glow transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <iconify-icon icon="lucide:shield-check" class="text-green-400 text-2xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-semibold mb-3" data-i18n="s2_title">Перевірка історії</h3>
+        <p class="text-slate-400 text-sm leading-relaxed" data-i18n="s2_desc">Повна перевірка Carfax, фото з аукціону, діагностика перед покупкою. Жодних прихованих проблем.</p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="glass rounded-2xl p-8 card-glow transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <iconify-icon icon="lucide:ship" class="text-purple-400 text-2xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-semibold mb-3" data-i18n="s3_title">Логістика та доставка</h3>
+        <p class="text-slate-400 text-sm leading-relaxed" data-i18n="s3_desc">Контейнерна та ро-ро доставка морем, транспортування по суші. Страхування вантажу на 100%.</p>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="glass rounded-2xl p-8 card-glow transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <iconify-icon icon="lucide:file-check" class="text-yellow-400 text-2xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-semibold mb-3" data-i18n="s4_title">Розмитнення</h3>
+        <p class="text-slate-400 text-sm leading-relaxed" data-i18n="s4_desc">Оформлення всіх митних документів, сплата зборів та податків. Митна очистка за 2-3 дні.</p>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="glass rounded-2xl p-8 card-glow transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <iconify-icon icon="lucide:wrench" class="text-red-400 text-2xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-semibold mb-3" data-i18n="s5_title">Сервіс та ремонт</h3>
+        <p class="text-slate-400 text-sm leading-relaxed" data-i18n="s5_desc">Технічне обслуговування, ремонт, заміна запчастин перед видачею. Ваше авто ідеальне.</p>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="glass rounded-2xl p-8 card-glow transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <iconify-icon icon="lucide:badge-check" class="text-cyan-400 text-2xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-semibold mb-3" data-i18n="s6_title">Реєстрація</h3>
+        <p class="text-slate-400 text-sm leading-relaxed" data-i18n="s6_desc">Постановка на облік, отримання номерів та техпаспорта. Повне юридичне супроводження.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Steps Section -->
+<section id="steps" class="py-24 relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-b from-dark-800 via-brand-500/5 to-dark-800"></div>
+  <div class="relative max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <span class="text-brand-500 text-sm font-semibold tracking-widest uppercase" data-i18n="steps_label">Процес</span>
+      <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mt-3" data-i18n="steps_title">4 прості кроки до вашого авто</h2>
+    </div>
+
+    <div class="grid md:grid-cols-4 gap-8">
+      <!-- Step 1 -->
+      <div class="relative text-center group">
+        <div class="w-12 h-12 rounded-full bg-brand-500 mx-auto flex items-center justify-center text-white font-semibold text-lg mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-brand-500/30">1</div>
+        <div class="hidden md:block absolute top-6 left-[calc(50%+24px)] w-[calc(100%-48px)] h-0.5 bg-gradient-to-r from-brand-500/50 to-transparent"></div>
+        <h3 class="text-base font-semibold mb-2" data-i18n="step1_title">Заявка</h3>
+        <p class="text-slate-400 text-sm" data-i18n="step1_desc">Залиште заявку з параметрами бажаного авто та бюджетом</p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="relative text-center group">
+        <div class="w-12 h-12 rounded-full bg-brand-500 mx-auto flex items-center justify-center text-white font-semibold text-lg mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-brand-500/30">2</div>
+        <div class="hidden md:block absolute top-6 left-[calc(50%+24px)] w-[calc(100%-48px)] h-0.5 bg-gradient-to-r from-brand-500/50 to-transparent"></div>
+        <h3 class="text-base font-semibold mb-2" data-i18n="step2_title">Підбір та покупка</h3>
+        <p class="text-slate-400 text-sm" data-i18n="step2_desc">Підбираємо варіанти, купуємо на аукціоні після вашого підтвердження</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="relative text-center group">
+        <div class="w-12 h-12 rounded-full bg-brand-500 mx-auto flex items-center justify-center text-white font-semibold text-lg mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-brand-500/30">3</div>
+        <div class="hidden md:block absolute top-6 left-[calc(50%+24px)] w-[calc(100%-48px)] h-0.5 bg-gradient-to-r from-brand-500/50 to-transparent"></div>
+        <h3 class="text-base font-semibold mb-2" data-i18n="step3_title">Доставка</h3>
+        <p class="text-slate-400 text-sm" data-i18n="step3_desc">Транспортуємо авто морем або сушею з повним страхуванням</p>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="relative text-center group">
+        <div class="w-12 h-12 rounded-full bg-green-500 mx-auto flex items-center justify-center text-white font-semibold text-lg mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-green-500/30">
+          <iconify-icon icon="lucide:check" class="text-xl"></iconify-icon>
+        </div>
+        <h3 class="text-base font-semibold mb-2" data-i18n="step4_title">Отримання</h3>
+        <p class="text-slate-400 text-sm" data-i18n="step4_desc">Розмитнення, реєстрація та передача ключів — авто готове!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Calculator Section -->
+<section id="calculator" class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <span class="text-brand-500 text-sm font-semibold tracking-widest uppercase" data-i18n="calc_label">Калькулятор</span>
+      <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mt-3" data-i18n="calc_title">Розрахуйте вартість авто</h2>
+      <p class="text-slate-400 mt-4 max-w-2xl mx-auto" data-i18n="calc_sub">Дізнайтеся орієнтовну вартість авто під ключ з урахуванням доставки та розмитнення</p>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-8">
+      <!-- Calculator Form -->
+      <div class="lg:col-span-3 glass-strong rounded-2xl p-8">
+        <div class="grid sm:grid-cols-2 gap-6">
+          <!-- Country -->
+          <div>
+            <label class="text-sm font-medium text-slate-300 mb-2 block" data-i18n="calc_country">Країна покупки</label>
+            <div class="flex gap-2">
+              <button onclick="setCountry('usa')" id="btn-usa" class="flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-brand-500 text-white">
+                <iconify-icon icon="emojione:flag-for-united-states" class="mr-1"></iconify-icon> USA
+              </button>
+              <button onclick="setCountry('europe')" id="btn-europe" class="flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-white/5 text-slate-400 hover:bg-white/10">
+                <iconify-icon icon="emojione:flag-for-european-union" class="mr-1"></iconify-icon> EU
+              </button>
+            </div>
+          </div>
+
+          <!-- Car Type -->
+          <div>
+            <label class="text-sm font-medium text-slate-300 mb-2 block" data-i18n="calc_type">Тип авто</label>
+            <select id="carType" onchange="calculate()" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition-colors">
+              <option value="sedan" data-i18n-opt="calc_type_sedan">Седан</option>
+              <option value="suv" data-i18n-opt="calc_type_suv">Кросовер / SUV</option>
+              <option value="truck" data-i18n-opt="calc_type_truck">Пікап / Ван</option>
+              <option value="luxury" data-i18n-opt="calc_type_luxury">Люкс клас</option>
+            </select>
+          </div>
+
+          <!-- Price Slider -->
+          <div class="sm:col-span-2">
+            <label class="text-sm font-medium text-slate-300 mb-2 flex justify-between">
+              <span data-i18n="calc_price">Ціна авто на аукціоні</span>
+              <span class="text-brand-400 font-semibold">$<span id="priceValue">15000</span></span>
+            </label>
+            <input type="range" id="carPrice" min="3000" max="100000" value="15000" step="500" oninput="calculate()" class="w-full">
+            <div class="flex justify-between text-xs text-slate-500 mt-1">
+              <span>$3,000</span>
+              <span>$100,000</span>
+            </div>
+          </div>
+
+          <!-- Engine Volume -->
+          <div class="sm:col-span-2">
+            <label class="text-sm font-medium text-slate-300 mb-2 flex justify-between">
+              <span data-i18n="calc_engine">Об'єм двигуна</span>
+              <span class="text-brand-400 font-semibold"><span id="engineValue">2.0</span>L</span>
+            </label>
+            <input type="range" id="engineVolume" min="10" max="70" value="20" step="1" oninput="calculate()" class="w-full">
+            <div class="flex justify-between text-xs text-slate-500 mt-1">
+              <span>1.0L</span>
+              <span>7.0L</span>
+            </div>
+          </div>
+
+          <!-- Fuel Type -->
+          <div>
+            <label class="text-sm font-medium text-slate-300 mb-2 block" data-i18n="calc_fuel">Тип палива</label>
+            <div class="flex gap-2">
+              <button onclick="setFuel('petrol')" id="btn-petrol" class="flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-brand-500/20 text-brand-400 border border-brand-500/30" data-i18n="calc_fuel_petrol">Бензин</button>
+              <button onclick="setFuel('diesel')" id="btn-diesel" class="flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-white/5 text-slate-400 hover:bg-white/10" data-i18n="calc_fuel_diesel">Дизель</button>
+              <button onclick="setFuel('hybrid')" id="btn-hybrid" class="flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-white/5 text-slate-400 hover:bg-white/10" data-i18n="calc_fuel_hybrid">Гібрид</button>
+            </div>
+          </div>
+
+          <!-- Age -->
+          <div>
+            <label class="text-sm font-medium text-slate-300 mb-2 block" data-i18n="calc_age">Вік авто</label>
+            <select id="carAge" onchange="calculate()" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition-colors">
+              <option value="0-3" data-i18n-opt="calc_age_new">0-3 роки</option>
+              <option value="3-5" data-i18n-opt="calc_age_mid">3-5 років</option>
+              <option value="5+" selected data-i18n-opt="calc_age_old">5+ років</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Additional Options -->
+        <div class="mt-6 pt-6 border-t border-white/10">
+          <label class="text-sm font-medium text-slate-300 mb-3 block" data-i18n="calc_options">Додаткові послуги</label>
+          <div class="flex flex-wrap gap-3">
+            <label class="flex items-center gap-2 bg-white/5 rounded-lg px-4 py-2 cursor-pointer hover:bg-white/10 transition-colors">
+              <input type="checkbox" id="optInsurance" checked onchange="calculate()" class="accent-brand-500">
+              <span class="text-sm" data-i18n="calc_opt_ins">Страхування</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white/5 rounded-lg px-4 py-2 cursor-pointer hover:bg-white/10 transition-colors">
+              <input type="checkbox" id="optSrv" onchange="calculate()" class="accent-brand-500">
+              <span class="text-sm" data-i18n="calc_opt_srv">Сервісне ТО</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white/5 rounded-lg px-4 py-2 cursor-pointer hover:bg-white/10 transition-colors">
+              <input type="checkbox" id="optReg" onchange="calculate()" class="accent-brand-500">
+              <span class="text-sm" data-i18n="calc_opt_reg">Реєстрація</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="lg:col-span-2">
+        <div class="glass-strong rounded-2xl p-8 sticky top-24">
+          <h3 class="text-lg font-semibold mb-6" data-i18n="calc_result_title">Орієнтовна вартість</h3>
+
+          <div class="space-y-4">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400" data-i18n="calc_r_price">Ціна авто</span>
+              <span class="font-medium">$<span id="resPrice">15,000</span></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400" data-i18n="calc_r_auction">Збір аукціону</span>
+              <span class="font-medium">$<span id="resAuction">600</span></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400" data-i18n="calc_r_delivery">Доставка</span>
+              <span class="font-medium">$<span id="resDelivery">2,800</span></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400" data-i18n="calc_r_customs">Мито та ПДВ</span>
+              <span class="font-medium">$<span id="resCustoms">4,200</span></span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-400" data-i18n="calc_r_services">Послуги компанії</span>
+              <span class="font-medium">$<span id="resServices">1,500</span></span>
+            </div>
+            <div id="resInsuranceRow" class="flex justify-between text-sm">
+              <span class="text-slate-400" data-i18n="calc_r_insurance">Страхування</span>
+              <span class="font-medium">$<span id="resInsurance">300</span></span>
+            </div>
+            <div id="resSrvRow" class="hidden flex justify-between text-sm">
+              <span class="text-slate-400" data-i18n="calc_r_srv">Сервісне ТО</span>
+              <span class="font-medium">$<span id="resSrv">500</span></span>
+            </div>
+            <div id="resRegRow" class="hidden flex justify-between text-sm">
+              <span class="text-slate-400" data-i18n="calc_r_reg">Реєстрація</span>
+              <span class="font-medium">$<span id="resReg">350</span></span>
+            </div>
+
+            <hr class="border-white/10">
+
+            <div class="flex justify-between items-center">
+              <span class="text-base font-semibold" data-i18n="calc_r_total">Разом під ключ</span>
+              <span class="text-2xl font-semibold text-brand-400">$<span id="resTotal">24,400</span></span>
+            </div>
+          </div>
+
+          <div class="mt-6 p-4 bg-brand-500/10 rounded-xl border border-brand-500/20">
+            <div class="flex items-start gap-2">
+              <iconify-icon icon="lucide:info" class="text-brand-400 text-lg mt-0.5 flex-shrink-0"></iconify-icon>
+              <p class="text-xs text-slate-400" data-i18n="calc_disclaimer">Розрахунок є орієнтовним. Точну вартість уточнюйте у менеджера після підбору конкретного авто.</p>
+            </div>
+          </div>
+
+          <button onclick="showToast(currentLang==='ua'?'Заявку надіслано! Менеджер зв\'яжеться з вами.':'Request sent! Our manager will contact you.')" class="w-full mt-6 bg-brand-500 hover:bg-brand-600 text-white font-medium py-3.5 rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/25 flex items-center justify-center gap-2">
+            <iconify-icon icon="lucide:send" class="text-lg"></iconify-icon>
+            <span data-i18n="calc_cta">Замовити розрахунок</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tracking Section -->
+<section id="tracking" class="py-24 relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-b from-dark-800 via-brand-500/5 to-dark-800"></div>
+  <div class="relative max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <span class="text-brand-500 text-sm font-semibold tracking-widest uppercase" data-i18n="track_label">Трекінг</span>
+      <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mt-3" data-i18n="track_title">Відстежте ваше авто</h2>
+      <p class="text-slate-400 mt-4 max-w-2xl mx-auto" data-i18n="track_sub">Введіть номер замовлення, щоб дізнатися поточний статус доставки вашого авто</p>
+    </div>
+
+    <!-- Tracking Input -->
+    <div class="max-w-xl mx-auto mb-12">
+      <div class="flex gap-3">
+        <div class="flex-1 relative">
+          <iconify-icon icon="lucide:package-search" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-lg"></iconify-icon>
+          <input type="text" id="trackingInput" placeholder="AI-2024-XXXXX" class="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-4 text-sm text-white tracking-input outline-none focus:border-brand-500 transition-colors placeholder:text-slate-500">
+        </div>
+        <button onclick="trackOrder()" class="bg-brand-500 hover:bg-brand-600 text-white font-medium px-6 py-4 rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/25 flex items-center gap-2">
+          <iconify-icon icon="lucide:search" class="text-lg"></iconify-icon>
+          <span class="hidden sm:inline" data-i18n="track_btn">Шукати</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tracking Result (Hidden by default) -->
+    <div id="trackingResult" class="hidden max-w-3xl mx-auto">
+      <div class="glass-strong rounded-2xl p-8">
+        <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
+          <div>
+            <div class="text-sm text-slate-400" data-i18n="track_order">Замовлення</div>
+            <div class="text-lg font-semibold">AI-2024-15782</div>
+          </div>
+          <div class="flex items-center gap-2 bg-green-500/10 text-green-400 px-4 py-2 rounded-full">
+            <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+            <span class="text-sm font-medium" data-i18n="track_in_transit">В дорозі</span>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="relative mb-8">
+          <div class="h-2 bg-white/5 rounded-full">
+            <div class="h-full bg-gradient-to-r from-brand-500 to-green-400 rounded-full transition-all duration-1000" style="width:65%"></div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="space-y-0">
+          <div class="flex gap-4 pb-6">
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+                <iconify-icon icon="lucide:check" class="text-white"></iconify-icon>
+              </div>
+              <div class="w-0.5 h-full bg-green-500 mt-2"></div>
+            </div>
+            <div>
+              <div class="text-sm font-medium" data-i18n="track_t1_title">Куплено на аукціоні</div>
+              <div class="text-xs text-slate-500 mt-1">Copart, Los Angeles — 15.01.2025</div>
+            </div>
+          </div>
+          <div class="flex gap-4 pb-6">
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+                <iconify-icon icon="lucide:check" class="text-white"></iconify-icon>
+              </div>
+              <div class="w-0.5 h-full bg-green-500 mt-2"></div>
+            </div>
+            <div>
+              <div class="text-sm font-medium" data-i18n="track_t2_title">Прибув у порт</div>
+              <div class="text-xs text-slate-500 mt-1">Port of Newark, NJ — 22.01.2025</div>
+            </div>
+          </div>
+          <div class="flex gap-4 pb-6">
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-brand-500 flex items-center justify-center animate-pulse">
+                <iconify-icon icon="lucide:ship" class="text-white"></iconify-icon>
+              </div>
+              <div class="w-0.5 h-full bg-white/10 mt-2"></div>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-brand-400" data-i18n="track_t3_title">Морський транзит</div>
+              <div class="text-xs text-slate-500 mt-1">Atlantic Star — ETA: 18.02.2025</div>
+            </div>
+          </div>
+          <div class="flex gap-4 pb-6">
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                <iconify-icon icon="lucide:anchor" class="text-slate-500"></iconify-icon>
+              </div>
+              <div class="w-0.5 h-full bg-white/10 mt-2"></div>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-slate-500" data-i18n="track_t4_title">Прибуття в порт</div>
+              <div class="text-xs text-slate-600 mt-1">Одеса, Україна</div>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="flex flex-col items-center">
+              <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                <iconify-icon icon="lucide:flag-triangle-right" class="text-slate-500"></iconify-icon>
+              </div>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-slate-500" data-i18n="track_t5_title">Видача клієнту</div>
+              <div class="text-xs text-slate-600 mt-1">Київ, Україна</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- App / Cabinet Section -->
+<section id="cabinet" class="py-24 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <!-- Text -->
+      <div>
+        <span class="text-brand-500 text-sm font-semibold tracking-widest uppercase" data-i18n="cab_label">Кабінет</span>
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mt-3" data-i18n="cab_title">Ваш персональний кабінет</h2>
+        <p class="text-slate-400 mt-4 mb-8" data-i18n="cab_sub">Управляйте замовленнями, відстежуйте статус та спілкуйтеся з менеджером — все в одному місці</p>
+
+        <div class="space-y-5">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+              <iconify-icon icon="lucide:layout-dashboard" class="text-brand-500 text-lg"></iconify-icon>
+            </div>
+            <div>
+              <h4 class="font-medium mb-1" data-i18n="cab_f1_title">Зручний дашборд</h4>
+              <p class="text-sm text-slate-400" data-i18n="cab_f1_desc">Всі ваші замовлення, статуси та фінанси на одному екрані</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center flex-shrink-0">
+              <iconify-icon icon="lucide:bell-ring" class="text-green-400 text-lg"></iconify-icon>
+            </div>
+            <div>
+              <h4 class="font-medium mb-1" data-i18n="cab_f2_title">Push-сповіщення</h4>
+              <p class="text-sm text-slate-400" data-i18n="cab_f2_desc">Миттєві повідомлення про зміну статусу доставки</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+              <iconify-icon icon="lucide:message-circle" class="text-purple-400 text-lg"></iconify-icon>
+            </div>
+            <div>
+              <h4 class="font-medium mb-1" data-i18n="cab_f3_title">Чат з менеджером</h4>
+              <p class="text-sm text-slate-400" data-i18n="cab_f3_desc">Пряме спілкування з персональним менеджером у додатку</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-yellow-500/10 flex items-center justify-center flex-shrink-0">
+              <iconify-icon icon="lucide:users" class="text-yellow-400 text-lg"></iconify-icon>
+            </div>
+            <div>
+              <h4 class="font-medium mb-1" data-i18n="cab_f4_title">Опт та роздріб</h4>
+              <p class="text-sm text-slate-400" data-i18n="cab_f4_desc">Спеціальні умови для оптових клієнтів та дилерів</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mt-8">
+          <button onclick="showToast(currentLang==='ua'?'Реєстрація буде доступна скоро!':'Registration will be available soon!')" class="bg-brand-500 hover:bg-brand-600 text-white font-medium px-6 py-3 rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/25 flex items-center gap-2">
+            <iconify-icon icon="lucide:user-plus" class="text-lg"></iconify-icon>
+            <span data-i18n="cab_cta_reg">Зареєструватися</span>
+          </button>
+          <button onclick="showToast(currentLang==='ua'?'Вхід буде доступний скоро!':'Login will be available soon!')" class="glass hover:bg-white/10 text-white font-medium px-6 py-3 rounded-xl transition-all flex items-center gap-2">
+            <iconify-icon icon="lucide:log-in" class="text-lg"></iconify-icon>
+            <span data-i18n="cab_cta_login">Увійти</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Phone Mockup -->
+      <div class="flex justify-center">
+        <div class="relative">
+          <div class="w-[280px] h-[580px] bg-dark-700 rounded-[40px] border-4 border-dark-600 shadow-2xl shadow-brand-500/10 overflow-hidden">
+            <!-- Phone Notch -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-dark-600 rounded-b-2xl z-10"></div>
+            <!-- Phone Screen -->
+            <div class="h-full bg-gradient-to-b from-dark-800 to-dark-700 p-4 pt-10">
+              <!-- App Header -->
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <div class="text-xs text-slate-500" data-i18n="app_welcome">Вітаємо</div>
+                  <div class="text-sm font-semibold">Олександр К.</div>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
+                  <iconify-icon icon="lucide:bell" class="text-brand-400 text-sm"></iconify-icon>
+                </div>
+              </div>
+
+              <!-- Stats -->
+              <div class="grid grid-cols-2 gap-2 mb-4">
+                <div class="bg-brand-500/10 rounded-xl p-3 text-center">
+                  <div class="text-lg font-semibold text-brand-400">3</div>
+                  <div class="text-[10px] text-slate-500" data-i18n="app_active">Активних</div>
+                </div>
+                <div class="bg-green-500/10 rounded-xl p-3 text-center">
+                  <div class="text-lg font-semibold text-green-400">7</div>
+                  <div class="text-[10px] text-slate-500" data-i18n="app_done">Завершено</div>
+                </div>
+              </div>
+
+              <!-- Order Card -->
+              <div class="bg-white/5 rounded-xl p-3 mb-2">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-medium">BMW X5 2022</span>
+                  <span class="text-[10px] bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded-full" data-i18n="app_transit">В дорозі</span>
+                </div>
+                <div class="h-1.5 bg-white/5 rounded-full mb-2">
+                  <div class="h-full bg-brand-500 rounded-full" style="width:65%"></div>
+                </div>
+                <div class="text-[10px] text-slate-500">ETA: 18.02.2025</div>
+              </div>
+
+              <div class="bg-white/5 rounded-xl p-3 mb-2">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-medium">Toyota Camry 2023</span>
+                  <span class="text-[10px] bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded-full" data-i18n="app_customs">Розмитнення</span>
+                </div>
+                <div class="h-1.5 bg-white/5 rounded-full mb-2">
+                  <div class="h-full bg-yellow-500 rounded-full" style="width:85%"></div>
+                </div>
+                <div class="text-[10px] text-slate-500">ETA: 12.02.2025</div>
+              </div>
+
+              <!-- Nav Bar -->
+              <div class="absolute bottom-4 left-4 right-4">
+                <div class="flex justify-around bg-white/5 rounded-2xl py-3">
+                  <div class="flex flex-col items-center gap-1">
+                    <iconify-icon icon="lucide:home" class="text-brand-400 text-lg"></iconify-icon>
+                    <span class="text-[9px] text-brand-400" data-i18n="app_home">Головна</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <iconify-icon icon="lucide:package" class="text-slate-500 text-lg"></iconify-icon>
+                    <span class="text-[9px] text-slate-500" data-i18n="app_orders">Замовлення</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <iconify-icon icon="lucide:message-circle" class="text-slate-500 text-lg"></iconify-icon>
+                    <span class="text-[9px] text-slate-500" data-i18n="app_chat">Чат</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <iconify-icon icon="lucide:user" class="text-slate-500 text-lg"></iconify-icon>
+                    <span class="text-[9px] text-slate-500" data-i18n="app_profile">Профіль</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Glow Effect -->
+          <div class="absolute -inset-10 bg-brand-500/5 rounded-full blur-3xl -z-10"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews Section -->
+<section id="reviews" class="py-24 relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-b from-dark-800 via-brand-500/5 to-dark-800"></div>
+  <div class="relative max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16">
+      <span class="text-brand-500 text-sm font-semibold tracking-widest uppercase" data-i18n="rev_label">Відгуки</span>
+      <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mt-3" data-i18n="rev_title">Нам довіряють клієнти</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Review 1 -->
+      <div class="glass rounded-2xl p-6 card-glow transition-all duration-300">
+        <div class="flex gap-1 mb-4">
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6" data-i18n="rev1_text">"Замовив BMW X5 з США — все пройшло ідеально. Від підбору до отримання ключів мене супроводжували на кожному етапі. Авто приїхало навіть швидше, ніж очікував!"</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-brand-500/20 flex items-center justify-center">
+            <span class="text-sm font-semibold text-brand-400">ОК</span>
+          </div>
+          <div>
+            <div class="text-sm font-medium">Олександр Коваленко</div>
+            <div class="text-xs text-slate-500">BMW X5 2022</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review 2 -->
+      <div class="glass rounded-2xl p-6 card-glow transition-all duration-300">
+        <div class="flex gap-1 mb-4">
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6" data-i18n="rev2_text">"Вже третє авто замовляю через AutoImport. Як оптовий клієнт маю чудові умови та пріоритетну обробку. Рекомендую всім дилерам!"</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+            <span class="text-sm font-semibold text-green-400">МП</span>
+          </div>
+          <div>
+            <div class="text-sm font-medium">Марина Петренко</div>
+            <div class="text-xs text-slate-500" data-i18n="rev2_role">Оптовий клієнт, 12 авто</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review 3 -->
+      <div class="glass rounded-2xl p-6 card-glow transition-all duration-300">
+        <div class="flex gap-1 mb-4">
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star" class="text-yellow-400"></iconify-icon>
+          <iconify-icon icon="lucide:star-half" class="text-yellow-400"></iconify-icon>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6" data-i18n="rev3_text">"Привіз Toyota з Німеччини за 6 днів! Калькулятор на сайті показав точну суму — без прихованих платежів. Прозора компанія."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
+            <span class="text-sm font-semibold text-purple-400">ДШ</span>
+          </div>
+          <div>
+            <div class="text-sm font-medium">Дмитро Шевченко</div>
+            <div class="text-xs text-slate-500">Toyota Camry 2023</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-24 relative">
+  <div class="max-w-4xl mx-auto px-6">
+    <div class="glass-strong rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-brand-500/10 via-transparent to-purple-500/10"></div>
+      <div class="relative">
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-4" data-i18n="cta_title">Готові привезти ваше авто?</h2>
+        <p class="text-slate-400 max-w-xl mx-auto mb-8" data-i18n="cta_sub">Залиште заявку і ми підберемо найкраще авто за вашим бюджетом протягом 24 годин</p>
+
+        <div class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+          <input type="text" id="ctaPhone" placeholder="+380 (__) ___-__-__" class="flex-1 bg-white/5 border border-white/10 rounded-xl px-5 py-3.5 text-sm text-white outline-none focus:border-brand-500 transition-colors placeholder:text-slate-500">
+          <button onclick="showToast(currentLang==='ua'?'Дякуємо! Ми зв\'яжемося з вами протягом 30 хвилин.':'Thank you! We will contact you within 30 minutes.')" class="bg-brand-500 hover:bg-brand-600 text-white font-medium px-8 py-3.5 rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/25 flex items-center justify-center gap-2 whitespace-nowrap">
+            <iconify-icon icon="lucide:phone" class="text-lg"></iconify-icon>
+            <span data-i18n="cta_btn">Зателефонуйте мені</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-white/5 py-16">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid md:grid-cols-4 gap-10">
+      <!-- Brand -->
+      <div class="md:col-span-1">
+        <a href="#" class="flex items-center gap-2 mb-4">
+          <div class="w-9 h-9 bg-brand-500 rounded-lg flex items-center justify-center">
+            <iconify-icon icon="lucide:car" class="text-white text-lg"></iconify-icon>
+          </div>
+          <span class="text-lg font-semibold tracking-tight">Auto<span class="text-brand-500">Import</span></span>
+        </a>
+        <p class="text-sm text-slate-500 leading-relaxed" data-i18n="footer_desc">Доставка авто з США та Європи під ключ. Працюємо з 2019 року.</p>
+        <div class="flex gap-3 mt-4">
+          <a href="#" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors">
+            <iconify-icon icon="lucide:instagram" class="text-slate-400 text-lg"></iconify-icon>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors">
+            <iconify-icon icon="lucide:send" class="text-slate-400 text-lg"></iconify-icon>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors">
+            <iconify-icon icon="lucide:facebook" class="text-slate-400 text-lg"></iconify-icon>
+          </a>
+        </div>
+      </div>
+
+      <!-- Links -->
+      <div>
+        <h4 class="text-sm font-semibold mb-4" data-i18n="footer_services">Послуги</h4>
+        <div class="space-y-2">
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_s1">Підбір авто з США</a>
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_s2">Підбір авто з Європи</a>
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_s3">Розмитнення</a>
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_s4">Сервіс та ремонт</a>
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_s5">Страхування</a>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-semibold mb-4" data-i18n="footer_company">Компанія</h4>
+        <div class="space-y-2">
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_c1">Про нас</a>
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_c2">Вакансії</a>
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_c3">Блог</a>
+          <a href="#" class="block text-sm text-slate-500 hover:text-white transition-colors" data-i18n="footer_c4">Партнерам</a>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-semibold mb-4" data-i18n="footer_contacts">Контакти</h4>
+        <div class="space-y-3">
+          <a href="tel:+380441234567" class="flex items-center gap-2 text-sm text-slate-500 hover:text-white transition-colors">
+            <iconify-icon icon="lucide:phone" class="text-brand-500"></iconify-icon>
+            +380 (44) 123-45-67
+          </a>
+          <a href="mailto:info@autoimport.ua" class="flex items-center gap-2 text-sm text-slate-500 hover:text-white transition-colors">
+            <iconify-icon icon="lucide:mail" class="text-brand-500"></iconify-icon>
+            info@autoimport.ua
+          </a>
+          <div class="flex items-start gap-2 text-sm text-slate-500">
+            <iconify-icon icon="lucide:map-pin" class="text-brand-500 mt-0.5"></iconify-icon>
+            <span data-i18n="footer_address">Київ, вул. Автозаводська, 12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="border-white/5 my-8">
+
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="text-xs text-slate-600">© 2025 AutoImport. <span data-i18n="footer_rights">Всі права захищені.</span></div>
+      <div class="flex gap-6">
+        <a href="#" class="text-xs text-slate-600 hover:text-slate-400 transition-colors" data-i18n="footer_privacy">Політика конфіденційності</a>
+        <a href="#" class="text-xs text-slate-600 hover:text-slate-400 transition-colors" data-i18n="footer_terms">Умови використання</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ==================== LANGUAGE SYSTEM ====================
+let currentLang = 'ua';
+
+const translations = {
+  ua: {
+    nav_services: 'Послуги', nav_how: 'Як це працює', nav_calc: 'Калькулятор', nav_track: 'Трекінг', nav_reviews: 'Відгуки', nav_cta: 'Розрахувати', nav_cabinet: 'Особистий кабінет',
+    hero_badge: 'Надійна доставка авто під ключ',
+    hero_title_1: 'Доставляємо авто', hero_title_2: 'з США та Європи', hero_title_3: 'під ключ',
+    hero_sub: 'Повний цикл: підбір, покупка, доставка, розмитнення та реєстрація. Ви отримуєте авто готове до експлуатації.',
+    hero_cta1: 'Розрахувати вартість', hero_cta2: 'Відстежити авто',
+    hero_stat1: 'днів по Європі', hero_stat2: 'днів з США', hero_stat3: 'авто доставлено',
+    services_label: 'Послуги', services_title: 'Повний спектр послуг імпорту', services_sub: 'Ми беремо на себе всі етапи — від підбору авто до передачі ключів',
+    s1_title: 'Підбір авто', s1_desc: 'Шукаємо найкращі пропозиції на аукціонах USA та Європи з урахуванням ваших побажань та бюджету.',
+    s2_title: 'Перевірка історії', s2_desc: 'Повна перевірка Carfax, фото з аукціону, діагностика перед покупкою. Жодних прихованих проблем.',
+    s3_title: 'Логістика та доставка', s3_desc: 'Контейнерна та ро-ро доставка морем, транспортування по суші. Страхування вантажу на 100%.',
+    s4_title: 'Розмитнення', s4_desc: 'Оформлення всіх митних документів, сплата зборів та податків. Митна очистка за 2-3 дні.',
+    s5_title: 'Сервіс та ремонт', s5_desc: 'Технічне обслуговування, ремонт, заміна запчастин перед видачею. Ваше авто ідеальне.',
+    s6_title: 'Реєстрація', s6_desc: 'Постановка на облік, отримання номерів та техпаспорта. Повне юридичне супроводження.',
+    steps_label: 'Процес', steps_title: '4 прості кроки до вашого авто',
+    step1_title: 'Заявка', step1_desc: 'Залиште заявку з параметрами бажаного авто та бюджетом',
+    step2_title: 'Підбір та покупка', step2_desc: 'Підбираємо варіанти, купуємо на аукціоні після вашого підтвердження',
+    step3_title: 'Доставка', step3_desc: 'Транспортуємо авто морем або сушею з повним страхуванням',
+    step4_title: 'Отримання', step4_desc: 'Розмитнення, реєстрація та передача ключів — авто готове!',
+    calc_label: 'Калькулятор', calc_title: 'Розрахуйте вартість авто', calc_sub: 'Дізнайтеся орієнтовну вартість авто під ключ з урахуванням доставки та розмитнення',
+    calc_country: 'Країна покупки', calc_type: 'Тип авто',
+    calc_type_sedan: 'Седан', calc_type_suv: 'Кросовер / SUV', calc_type_truck: 'Пікап / Ван', calc_type_luxury: 'Люкс клас',
+    calc_price: 'Ціна авто на аукціоні', calc_engine: "Об'єм двигуна",
+    calc_fuel: 'Тип палива', calc_fuel_petrol: 'Бензин', calc_fuel_diesel: 'Дизель', calc_fuel_hybrid: 'Гібрид',
+    calc_age: 'Вік авто', calc_age_new: '0-3 роки', calc_age_mid: '3-5 років', calc_age_old: '5+ років',
+    calc_options: 'Додаткові послуги', calc_opt_ins: 'Страхування', calc_opt_srv: 'Сервісне ТО', calc_opt_reg: 'Реєстрація',
+    calc_result_title: 'Орієнтовна вартість',
+    calc_r_price: 'Ціна авто', calc_r_auction: 'Збір аукціону', calc_r_delivery: 'Доставка', calc_r_customs: 'Мито та ПДВ', calc_r_services: 'Послуги компанії', calc_r_insurance: 'Страхування', calc_r_srv: 'Сервісне ТО', calc_r_reg: 'Реєстрація', calc_r_total: 'Разом під ключ',
+    calc_disclaimer: 'Розрахунок є орієнтовним. Точну вартість уточнюйте у менеджера після підбору конкретного авто.',
+    calc_cta: 'Замовити розрахунок',
+    track_label: 'Трекінг', track_title: 'Відстежте ваше авто', track_sub: 'Введіть номер замовлення, щоб дізнатися поточний статус доставки вашого авто',
+    track_btn: 'Шукати', track_order: 'Замовлення', track_in_transit: 'В дорозі',
+    track_t1_title: 'Куплено на аукціоні', track_t2_title: 'Прибув у порт', track_t3_title: 'Морський транзит', track_t4_title: 'Прибуття в порт', track_t5_title: 'Видача клієнту',
+    cab_label: 'Кабінет', cab_title: 'Ваш персональний кабінет', cab_sub: 'Управляйте замовленнями, відстежуйте статус та спілкуйтеся з менеджером — все в одному місці',
+    cab_f1_title: 'Зручний дашборд', cab_f1_desc: 'Всі ваші замовлення, статуси та фінанси на одному екрані',
+    cab_f2_title: 'Push-сповіщення', cab_f2_desc: 'Миттєві повідомлення про зміну статусу доставки',
+    cab_f3_title: 'Чат з менеджером', cab_f3_desc: 'Пряме спілкування з персональним менеджером у додатку',
+    cab_f4_title: 'Опт та роздріб', cab_f4_desc: 'Спеціальні умови для оптових клієнтів та дилерів',
+    cab_cta_reg: 'Зареєструватися', cab_cta_login: 'Увійти',
+    app_welcome: 'Вітаємо', app_active: 'Активних', app_done: 'Завершено', app_transit: 'В дорозі', app_customs: 'Розмитнення',
+    app_home: 'Головна', app_orders: 'Замовлення', app_chat: 'Чат', app_profile: 'Профіль',
+    rev_label: 'Відгуки', rev_title: 'Нам довіряють клієнти',
+    rev1_text: '"Замовив BMW X5 з США — все пройшло ідеально. Від підбору до отримання ключів мене супроводжували на кожному етапі. Авто приїхало навіть швидше, ніж очікував!"',
+    rev2_text: '"Вже третє авто замовляю через AutoImport. Як оптовий клієнт маю чудові умови та пріоритетну обробку. Рекомендую всім дилерам!"',
+    rev2_role: 'Оптовий клієнт, 12 авто',
+    rev3_text: '"Привіз Toyota з Німеччини за 6 днів! Калькулятор на сайті показав точну суму — без прихованих платежів. Прозора компанія."',
+    cta_title: 'Готові привезти ваше авто?', cta_sub: 'Залиште заявку і ми підберемо найкраще авто за вашим бюджетом протягом 24 годин', cta_btn: 'Зателефонуйте мені',
+    footer_desc: 'Доставка авто з США та Європи під ключ. Працюємо з 2019 року.',
+    footer_services: 'Послуги', footer_s1: 'Підбір авто з США', footer_s2: 'Підбір авто з Європи', footer_s3: 'Розмитнення', footer_s4: 'Сервіс та ремонт', footer_s5: 'Страхування',
+    footer_company: 'Компанія', footer_c1: 'Про нас', footer_c2: 'Вакансії', footer_c3: 'Блог', footer_c4: 'Партнерам',
+    footer_contacts: 'Контакти', footer_address: 'Київ, вул. Автозаводська, 12',
+    footer_rights: 'Всі права захищені.', footer_privacy: 'Політика конфіденційності', footer_terms: 'Умови використання'
+  },
+  en: {
+    nav_services: 'Services', nav_how: 'How it works', nav_calc: 'Calculator', nav_track: 'Tracking', nav_reviews: 'Reviews', nav_cta: 'Calculate', nav_cabinet: 'Personal Account',
+    hero_badge: 'Reliable car delivery turnkey',
+    hero_title_1: 'We deliver cars', hero_title_2: 'from USA & Europe', hero_title_3: 'turnkey',
+    hero_sub: 'Full cycle: selection, purchase, delivery, customs clearance & registration. You get a car ready to drive.',
+    hero_cta1: 'Calculate cost', hero_cta2: 'Track your car',
+    hero_stat1: 'days in Europe', hero_stat2: 'days from USA', hero_stat3: 'cars delivered',
+    services_label: 'Services', services_title: 'Full range of import services', services_sub: 'We handle every step — from car selection to handing over the keys',
+    s1_title: 'Car Selection', s1_desc: 'We find the best deals at USA and European auctions matching your preferences and budget.',
+    s2_title: 'History Check', s2_desc: 'Full Carfax verification, auction photos, pre-purchase inspection. No hidden problems.',
+    s3_title: 'Logistics & Delivery', s3_desc: 'Container and Ro-Ro sea shipping, ground transportation. 100% cargo insurance.',
+    s4_title: 'Customs Clearance', s4_desc: 'Processing all customs documents, paying duties and taxes. Customs clearance in 2-3 days.',
+    s5_title: 'Service & Repair', s5_desc: 'Maintenance, repair, parts replacement before delivery. Your car is perfect.',
+    s6_title: 'Registration', s6_desc: 'Vehicle registration, license plates and title. Full legal support.',
+    steps_label: 'Process', steps_title: '4 simple steps to your car',
+    step1_title: 'Application', step1_desc: 'Submit a request with your desired car parameters and budget',
+    step2_title: 'Selection & Purchase', step2_desc: 'We find options and buy at auction after your confirmation',
+    step3_title: 'Delivery', step3_desc: 'We transport your car by sea or land with full insurance',
+    step4_title: 'Handover', step4_desc: 'Customs, registration and key handover — your car is ready!',
+    calc_label: 'Calculator', calc_title: 'Calculate car cost', calc_sub: 'Get an estimated turnkey car price including delivery and customs',
+    calc_country: 'Country of purchase', calc_type: 'Car type',
+    calc_type_sedan: 'Sedan', calc_type_suv: 'SUV / Crossover', calc_type_truck: 'Pickup / Van', calc_type_luxury: 'Luxury',
+    calc_price: 'Auction car price', calc_engine: 'Engine volume',
+    calc_fuel: 'Fuel type', calc_fuel_petrol: 'Petrol', calc_fuel_diesel: 'Diesel', calc_fuel_hybrid: 'Hybrid',
+    calc_age: 'Car age', calc_age_new: '0-3 years', calc_age_mid: '3-5 years', calc_age_old: '5+ years',
+    calc_options: 'Additional services', calc_opt_ins: 'Insurance', calc_opt_srv: 'Service maintenance', calc_opt_reg: 'Registration',
+    calc_result_title: 'Estimated cost',
+    calc_r_price: 'Car price', calc_r_auction: 'Auction fee', calc_r_delivery: 'Delivery', calc_r_customs: 'Duty & VAT', calc_r_services: 'Company services', calc_r_insurance: 'Insurance', calc_r_srv: 'Service maintenance', calc_r_reg: 'Registration', calc_r_total: 'Total turnkey',
+    calc_disclaimer: 'This is an estimate. Exact cost will be confirmed by your manager after selecting a specific car.',
+    calc_cta: 'Order calculation',
+    track_label: 'Tracking', track_title: 'Track your car', track_sub: 'Enter your order number to check the current delivery status',
+    track_btn: 'Search', track_order: 'Order', track_in_transit: 'In transit',
+    track_t1_title: 'Purchased at auction', track_t2_title: 'Arrived at port', track_t3_title: 'Sea transit', track_t4_title: 'Port arrival', track_t5_title: 'Customer handover',
+    cab_label: 'Account', cab_title: 'Your personal account', cab_sub: 'Manage orders, track status and chat with your manager — all in one place',
+    cab_f1_title: 'Convenient dashboard', cab_f1_desc: 'All your orders, statuses and finances on one screen',
+    cab_f2_title: 'Push notifications', cab_f2_desc: 'Instant alerts about delivery status changes',
+    cab_f3_title: 'Chat with manager', cab_f3_desc: 'Direct communication with your personal manager in the app',
+    cab_f4_title: 'Wholesale & retail', cab_f4_desc: 'Special conditions for wholesale clients and dealers',
+    cab_cta_reg: 'Register', cab_cta_login: 'Sign in',
+    app_welcome: 'Welcome', app_active: 'Active', app_done: 'Done', app_transit: 'In transit', app_customs: 'Customs',
+    app_home: 'Home', app_orders: 'Orders', app_chat: 'Chat', app_profile: 'Profile',
+    rev_label: 'Reviews', rev_title: 'Trusted by our clients',
+    rev1_text: '"Ordered a BMW X5 from the USA — everything went perfectly. I was guided through every step from selection to getting the keys. The car arrived even faster than expected!"',
+    rev2_text: '"Already my third car through AutoImport. As a wholesale client I get great conditions and priority processing. Recommend to all dealers!"',
+    rev2_role: 'Wholesale client, 12 cars',
+    rev3_text: '"Brought a Toyota from Germany in 6 days! The website calculator showed the exact amount — no hidden fees. Transparent company."',
+    cta_title: 'Ready to import your car?', cta_sub: 'Leave a request and we\'ll find the best car for your budget within 24 hours', cta_btn: 'Call me back',
+    footer_desc: 'Car delivery from USA and Europe turnkey. Operating since 2019.',
+    footer_services: 'Services', footer_s1: 'Car selection from USA', footer_s2: 'Car selection from Europe', footer_s3: 'Customs clearance', footer_s4: 'Service & repair', footer_s5: 'Insurance',
+    footer_company: 'Company', footer_c1: 'About us', footer_c2: 'Careers', footer_c3: 'Blog', footer_c4: 'Partners',
+    footer_contacts: 'Contacts', footer_address: 'Kyiv, Avtozavodska St, 12',
+    footer_rights: 'All rights reserved.', footer_privacy: 'Privacy Policy', footer_terms: 'Terms of Use'
+  }
+};
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.getElementById('langLabel').textContent = lang.toUpperCase();
+  document.getElementById('langDropdown').classList.add('hidden');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang][key]) {
+      el.textContent = translations[lang][key];
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-opt]').forEach(el => {
+    const key = el.getAttribute('data-i18n-opt');
+    if (translations[lang][key]) {
+      el.textContent = translations[lang][key];
+    }
+  });
+
+  // Update placeholder
+  const trackInput = document.getElementById('trackingInput');
+  trackInput.placeholder = lang === 'ua' ? 'AI-2024-XXXXX' : 'AI-2024-XXXXX';
+}
+
+// ==================== NAVIGATION ====================
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 50) {
+    navbar.classList.add('bg-dark-800/90', 'backdrop-blur-xl', 'border-b', 'border-white/5');
+  } else {
+    navbar.classList.remove('bg-dark-800/90', 'backdrop-blur-xl', 'border-b', 'border-white/5');
+  }
+});
+
+// Language dropdown
+document.getElementById('langBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.getElementById('langDropdown').classList.toggle('hidden');
+});
+
+document.addEventListener('click', () => {
+  document.getElementById('langDropdown').classList.add('hidden');
+});
+
+// Mobile menu
+document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.add('open');
+  document.getElementById('mobileOverlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+});
+
+function closeMobileMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('mobileOverlay').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('mobileMenuClose').addEventListener('click', closeMobileMenu);
+
+// ==================== CALCULATOR ====================
+let calcCountry = 'usa';
+let calcFuel = 'petrol';
+
+function setCountry(country) {
+  calcCountry = country;
+  document.getElementById('btn-usa').className = country === 'usa' ? 'flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-brand-500 text-white' : 'flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-white/5 text-slate-400 hover:bg-white/10';
+  document.getElementById('btn-europe').className = country === 'europe' ? 'flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-brand-500 text-white' : 'flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-white/5 text-slate-400 hover:bg-white/10';
+  calculate();
+}
+
+function setFuel(fuel) {
+  calcFuel = fuel;
+  ['petrol', 'diesel', 'hybrid'].forEach(f => {
+    const btn = document.getElementById('btn-' + f);
+    btn.className = f === fuel
+      ? 'flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-brand-500/20 text-brand-400 border border-brand-500/30'
+      : 'flex-1 py-3 rounded-xl text-sm font-medium transition-all bg-white/5 text-slate-400 hover:bg-white/10';
+  });
+  calculate();
+}
+
+function calculate() {
+  const price = parseInt(document.getElementById('carPrice').value);
+  const engine = parseInt(document.getElementById('engineVolume').value) / 10;
+  const carType = document.getElementById('carType').value;
+  const carAge = document.getElementById('carAge').value;
+  const hasInsurance = document.getElementById('optInsurance').checked;
+  const hasSrv = document.getElementById('optSrv').checked;
+  const hasReg = document.getElementById('optReg').checked;
+
+  document.getElementById('priceValue').textContent = price.toLocaleString();
+  document.getElementById('engineValue').textContent = engine.toFixed(1);
+
+  // Auction fee
+  let auctionFee = Math.max(300, price * 0.04);
+  if (price > 50000) auctionFee = price * 0.03;
+
+  // Delivery
+  let delivery = calcCountry === 'usa' ? 2800 : 1200;
+  if (carType === 'suv' || carType === 'truck') delivery += 400;
+  if (carType === 'luxury') delivery += 800;
+
+  // Customs (approximate for Ukraine)
+  let customsRate = 0.28;
+  if (carAge === '0-3') customsRate = 0.25;
+  else if (carAge === '5+') customsRate = 0.32;
+
+  let excise = 0;
+  if (calcFuel === 'petrol') excise = engine <= 3.0 ? 50 : 100;
+  else if (calcFuel === 'diesel') excise = engine <= 3.0 ? 75 : 150;
+  else excise = 25;
+
+  let customs = Math.round((price * customsRate) + (excise * engine * 100) + (price * 0.2) + 300);
+
+  // Company services
+  let services = 1000;
+  if (price > 30000) services = 1500;
+  if (price > 60000) services = 2000;
+
+  // Extras
+  let insurance = hasInsurance ? Math.round(price * 0.02) : 0;
+  let srv = hasSrv ? 500 : 0;
+  let reg = hasReg ? 350 : 0;
+
+  // Update UI
+  document.getElementById('resPrice').textContent = price.toLocaleString();
+  document.getElementById('resAuction').textContent = Math.round(auctionFee).toLocaleString();
+  document.getElementById('resDelivery').textContent = delivery.toLocaleString();
+  document.getElementById('resCustoms').textContent = customs.toLocaleString();
+  document.getElementById('resServices').textContent = services.toLocaleString();
+  document.getElementById('resInsurance').textContent = insurance.toLocaleString();
+  document.getElementById('resSrv').textContent = srv.toLocaleString();
+  document.getElementById('resReg').textContent = reg.toLocaleString();
+
+  document.getElementById('resInsuranceRow').classList.toggle('hidden', !hasInsurance);
+  document.getElementById('resSrvRow').classList.toggle('hidden', !hasSrv);
+  document.getElementById('resRegRow').classList.toggle('hidden', !hasReg);
+
+  const total = price + Math.round(auctionFee) + delivery + customs + services + insurance + srv + reg;
+  document.getElementById('resTotal').textContent = total.toLocaleString();
+}
+
+// ==================== TRACKING ====================
+function trackOrder() {
+  const input = document.getElementById('trackingInput').value.trim();
+  if (!input) {
+    showToast(currentLang === 'ua' ? 'Введіть номер замовлення' : 'Enter order number');
+    return;
+  }
+  const result = document.getElementById('trackingResult');
+  result.classList.remove('hidden');
+  result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ==================== TOAST ====================
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+// ==================== INTERSECTION OBSERVER ====================
+const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, observerOptions);
+
+document.querySelectorAll('section').forEach(section => {
+  section.style.opacity = '0';
+  section.style.transform = 'translateY(20px)';
+  section.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+  observer.observe(section);
+});
+
+// Make hero visible immediately
+document.querySelector('section').style.opacity = '1';
+document.querySelector('section').style.transform = 'translateY(0)';
+
+// Initialize calculator
+calculate();
+</script>
+</body>
+</html>
