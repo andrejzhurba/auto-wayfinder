@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
+import Catalog from "./pages/Catalog.tsx";
 import Calculator from "./pages/Calculator.tsx";
 import Tracking from "./pages/Tracking.tsx";
 import Cabinet from "./pages/Cabinet.tsx";
@@ -34,6 +35,7 @@ const App = () => (
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/catalog" element={<Catalog />} />
           <Route path="/calculator" element={<Calculator />} />
           <Route path="/tracking" element={<Tracking />} />
           <Route path="/cabinet" element={<Cabinet />} />

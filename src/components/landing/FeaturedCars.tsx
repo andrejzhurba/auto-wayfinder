@@ -126,7 +126,7 @@ const FeaturedCars = () => {
             <p className="text-muted-foreground">Добірка автомобілів, готових до замовлення прямо зараз</p>
           </div>
           <Button variant="ghost" asChild className="hidden md:flex">
-            <Link to="/calculator">Показати всі <ArrowRight className="ml-2 w-4 h-4" /></Link>
+            <Link to="/catalog">Показати всі <ArrowRight className="ml-2 w-4 h-4" /></Link>
           </Button>
         </div>
 
@@ -177,7 +177,7 @@ const FeaturedCars = () => {
         
         <div className="mt-10 flex justify-center md:hidden">
           <Button variant="outline" className="w-full" asChild>
-            <Link to="/calculator">Показати всі пропозиції</Link>
+            <Link to="/catalog">Показати всі пропозиції</Link>
           </Button>
         </div>
       </div>

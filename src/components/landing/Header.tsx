@@ -4,7 +4,7 @@ import { Phone, Menu, X, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const navItems = [
-  { label: "Авто для пригону", href: "/#featured-cars" },
+  { label: "Авто для пригону", href: "/catalog" },
   { label: "Калькулятор", href: "/calculator" },
   { label: "Контакти", href: "/contacts" },
 ];
@@ -39,7 +39,7 @@ const Header = () => {
             +38 (098) 123 45 67
           </a>
           <Button variant="outline" size="sm" asChild className="hidden lg:flex">
-            <a href="/#featured-cars">Замовити авто</a>
+            <Link to="/catalog">Замовити авто</Link>
           </Button>
           <Button size="sm" asChild>
             <Link to="/auth">Вхід</Link>
