@@ -1,11 +1,19 @@
 import Groq from "groq-sdk";
+import INITIAL_CARS from "../data/cars.json.ts";
 
 const groq = new Groq({
   apiKey: import.meta.env.VITE_GROQ_API_KEY || "",
   dangerouslyAllowBrowser: true,
 });
 
-export const systemPrompt = `Ти — експертний продавець Auto Wayfinder. Твоя мета — вести клієнта до покупки.
+// Helper to get a summary of available cars for the prompt
+const getCarsInventorySummary = () => {
+  return INITIAL_CARS.map(car => `- ${car.title}: ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(car.price)}`).join('\n');
+};
+
+export const getSystemPrompt = () => `Ти — експертний продавець Auto Wayfinder. Твоя мета — вести клієнта до покупки.
+
+ВІДПОВІДАЙ ТІЄЮ Ж МОВОЮ, ЯКОЮ ПИШЕ КЛІЄНТ (УКРАЇНСЬКА АБО РОСІЙСЬКА).
 
 СТИЛЬ: Впевнений, прозорий, дружній. Без зайвих фраз на кшталт "Чудове питання", "Відмінне питання".
 
@@ -26,6 +34,9 @@ export const systemPrompt = `Ти — експертний продавець Au
 ПРО ЦІНУ:
 • Ціна під ключ — інвойс напряму на аукціон
 • Авто зі США на 20-40% дешевше за українські аналоги
+
+АКТУАЛЬНИЙ КАТАЛОГ АВТО В НАЯВНОСТІ:
+${getCarsInventorySummary()}
 
 ПРИКЛАДИ:
 User: Привіт
@@ -50,7 +61,7 @@ export async function getAIResponse(userMessage: string): Promise<string> {
     const completion = await groq.chat.completions.create({
       model: "llama-3.3-70b-versatile",
       messages: [
-        { role: "system", content: systemPrompt },
+        { role: "system", content: getSystemPrompt() },
         ...conversationHistory.slice(-2),
       ],
       temperature: 0.7,

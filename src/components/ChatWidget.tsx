@@ -105,6 +105,7 @@ const ChatWidget = () => {
     
     // Mapping for cyrillic brand names
     const brandMap: Record<string, string> = {
+      "тесл": "tesla",
       "нисан": "nissan",
       "ніссан": "nissan",
       "нісан": "nissan",
@@ -113,15 +114,15 @@ const ChatWidget = () => {
       "ауди": "audi",
       "мерседес": "mercedes",
       "тесла": "tesla",
-      "тойота": "toyota",
+      "тойот": "toyota",
       "фольксваген": "volkswagen",
-      "хонда": "honda",
+      "хонд": "honda",
       "форд": "ford",
       "хюндай": "hyundai",
       "хундай": "hyundai",
       "кіа": "kia",
       "лексус": "lexus",
-      "мазда": "mazda",
+      "мазд": "mazda",
       "вольво": "volvo"
     };
 
@@ -131,15 +132,12 @@ const ChatWidget = () => {
       .trim();
 
     // Apply transliteration if exists
-    if (brandMap[query]) {
-      query = brandMap[query];
-    } else {
-      // Try to find if the query contains any of the mapped brands
-      for (const [key, value] of Object.entries(brandMap)) {
-        if (query.includes(key)) {
-          query = query.replace(key, value);
-          break;
-        }
+    for (const [key, value] of Object.entries(brandMap)) {
+      if (query.includes(key)) {
+        // If we find a cyrillic brand, replace it with English and stop cleaning
+        // This handles cases like "теслу" -> "tesla"
+        query = value;
+        break;
       }
     }
 
@@ -265,7 +263,15 @@ const ChatWidget = () => {
             addAiMessage(result.answer, result.carData);
           } else {
             const aiResponse = await getAIResponse(userText);
-            addAiMessage(aiResponse);
+            
+            // Automatic Car Detection in AI response
+            const { getCars } = await import("@/lib/cars");
+            const allCars = await getCars(100);
+            const mentionedCars = allCars.filter(car => 
+              aiResponse.toLowerCase().includes(car.title.toLowerCase())
+            ).slice(0, 3);
+
+            addAiMessage(aiResponse, mentionedCars.length > 0 ? mentionedCars : undefined);
           }
         }
       } catch (error) {
@@ -361,7 +367,7 @@ const ChatWidget = () => {
                     <div className="whitespace-pre-line text-sm leading-relaxed">
                       {msg.carData && msg.carData.length > 0 ? (
                         <div className="space-y-3 my-2">
-                          <p className="text-xs font-semibold uppercase opacity-70 mb-2">Підходящі варіанти:</p>
+                          <p className="text-xs font-semibold uppercase opacity-70 mb-2">Подходящие варианты:</p>
                           {msg.carData.map((car) => (
                             <div
                               key={car.id}

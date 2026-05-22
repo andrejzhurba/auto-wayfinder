@@ -282,6 +282,23 @@ export const uploadCarImage = async (file: File): Promise<string | null> => {
 
 export const searchCars = async (query: string): Promise<Car[]> => {
   const lowerQuery = query.toLowerCase();
+  const keywords = lowerQuery.split(/\s+/).filter(k => k.length > 0);
+  
+  if (IS_LOCAL_MODE) {
+    if (keywords.length === 0) return [];
+    
+    return MOCK_CARS.filter(c => {
+      const title = c.title.toLowerCase();
+      const vin = c.vin?.toLowerCase() || "";
+      const loc = c.location?.toLowerCase() || "";
+      
+      // Check if ALL keywords are present in either title, vin, or location
+      return keywords.every(kw => 
+        title.includes(kw) || vin.includes(kw) || loc.includes(kw)
+      );
+    });
+  }
+
   try {
     const { data, error } = await supabase
       .from('cars')
@@ -303,6 +320,10 @@ export const filterCarsByPrice = async (
   minPrice: number,
   maxPrice: number
 ): Promise<Car[]> => {
+  if (IS_LOCAL_MODE) {
+    return MOCK_CARS.filter(c => c.price >= minPrice && c.price <= maxPrice);
+  }
+
   try {
     const { data, error } = await supabase
       .from('cars')
