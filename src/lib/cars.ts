@@ -71,7 +71,11 @@ let MOCK_CARS: Car[] = getStoredMockCars();
 const IS_LOCAL_MODE = true; // Force local mode since user wants to save to project files
 
 export const getCars = async (limit: number = 20): Promise<Car[]> => {
-  if (IS_LOCAL_MODE) return MOCK_CARS.slice(0, limit);
+  if (IS_LOCAL_MODE) {
+    return [...MOCK_CARS]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, limit);
+  }
   
   try {
     const { data, error } = await supabase
@@ -80,10 +84,16 @@ export const getCars = async (limit: number = 20): Promise<Car[]> => {
       .order('created_at', { ascending: false })
       .limit(limit);
 
-    if (error || !data || data.length === 0) return MOCK_CARS.slice(0, limit);
+    if (error || !data || data.length === 0) {
+      return [...MOCK_CARS]
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        .slice(0, limit);
+    }
     return data;
   } catch (error) {
-    return MOCK_CARS.slice(0, limit);
+    return [...MOCK_CARS]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, limit);
   }
 };
 
