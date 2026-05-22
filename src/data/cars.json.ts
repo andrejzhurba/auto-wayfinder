@@ -6,10 +6,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Nissan Rogue SV 2021",
     "price": 18500,
     "year": 2021,
-    "image": "/assets/cars/1779437680041-Nissan-Rogue-SV-2021.png",
+    "image": "/assets/cars/1779463616937-image.webp",
     "images": [
-      "/assets/cars/1779437680041-Nissan-Rogue-SV-2021.png",
-      "/assets/cars/1779439387489-Nissan-Rogue-SV-2021.png"
+      "/assets/cars/1779463616937-image.webp"
     ],
     "location": "USA - New Jersey",
     "mileage": 42000,
@@ -29,9 +28,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Nissan Altima SL 2022",
     "price": 21200,
     "year": 2022,
-    "image": "/assets/cars/1779437824089-Nissan-Altima-SL-2022.png",
+    "image": "/assets/cars/1779463616836-image.webp",
     "images": [
-      "/assets/cars/1779437824089-Nissan-Altima-SL-2022.png"
+      "/assets/cars/1779463616836-image.webp"
     ],
     "location": "USA - Florida",
     "mileage": 28500,
@@ -51,9 +50,9 @@ const INITIAL_CARS: Car[] = [
     "title": "BMW X5 xDrive40i 2021",
     "price": 45800,
     "year": 2021,
-    "image": "/assets/cars/1779437884813-BMW-X5-xDrive40i-2021.png",
+    "image": "/assets/cars/1779463616731-image.webp",
     "images": [
-      "/assets/cars/1779437884813-BMW-X5-xDrive40i-2021.png"
+      "/assets/cars/1779463616731-image.webp"
     ],
     "location": "USA - Texas",
     "mileage": 35000,
@@ -73,9 +72,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Ford Mustang GT 2020",
     "price": 32500,
     "year": 2020,
-    "image": "/assets/cars/1779437927716-Ford-Mustang-GT-2020.png",
+    "image": "/assets/cars/1779463616639-image.webp",
     "images": [
-      "/assets/cars/1779437927716-Ford-Mustang-GT-2020.png"
+      "/assets/cars/1779463616639-image.webp"
     ],
     "location": "USA - California",
     "mileage": 15000,
@@ -95,9 +94,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Honda CR-V EX-L 2023",
     "price": 29900,
     "year": 2023,
-    "image": "/assets/cars/1779437974950-Honda-CR-V-EX-L-2023.png",
+    "image": "/assets/cars/1779463616537-image.webp",
     "images": [
-      "/assets/cars/1779437974950-Honda-CR-V-EX-L-2023.png"
+      "/assets/cars/1779463616537-image.webp"
     ],
     "location": "USA - Ohio",
     "mileage": 8200,
@@ -117,9 +116,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Jeep Wrangler Unlimited 2021",
     "price": 36400,
     "year": 2021,
-    "image": "/assets/cars/1779438016028-Jeep-Wrangler-Unlimited-2021.png",
+    "image": "/assets/cars/1779463616441-image.webp",
     "images": [
-      "/assets/cars/1779438016028-Jeep-Wrangler-Unlimited-2021.png"
+      "/assets/cars/1779463616441-image.webp"
     ],
     "location": "USA - Colorado",
     "mileage": 31000,
@@ -139,9 +138,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Volkswagen Tiguan SEL 2021",
     "price": 19800,
     "year": 2021,
-    "image": "/assets/cars/1779438256122-Volkswagen-Tiguan-SEL-2021.png",
+    "image": "/assets/cars/1779463616345-image.webp",
     "images": [
-      "/assets/cars/1779438256122-Volkswagen-Tiguan-SEL-2021.png"
+      "/assets/cars/1779463616345-image.webp"
     ],
     "location": "USA - New York",
     "mileage": 45000,
@@ -161,9 +160,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Hyundai Tucson Limited 2022",
     "price": 24500,
     "year": 2022,
-    "image": "/assets/cars/1779438295407-Hyundai-Tucson-Limited-2022.png",
+    "image": "/assets/cars/1779463616239-image.webp",
     "images": [
-      "/assets/cars/1779438295407-Hyundai-Tucson-Limited-2022.png"
+      "/assets/cars/1779463616239-image.webp"
     ],
     "location": "USA - Georgia",
     "mileage": 22000,
@@ -183,9 +182,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Kia Sorento SX 2022",
     "price": 27800,
     "year": 2022,
-    "image": "/assets/cars/1779438346803-Kia-Sorento-SX-2022.png",
+    "image": "/assets/cars/1779463616113-image.webp",
     "images": [
-      "/assets/cars/1779438346803-Kia-Sorento-SX-2022.png"
+      "/assets/cars/1779463616113-image.webp"
     ],
     "location": "USA - Illinois",
     "mileage": 19500,
@@ -205,10 +204,10 @@ const INITIAL_CARS: Car[] = [
     "title": "Subaru Outback Limited 2023",
     "price": 31200,
     "year": 2023,
-    "image": "/assets/cars/1779438384892-Subaru-Outback-Limited-2023.png",
+    "image": "/assets/cars/1779463615919-image.webp",
     "images": [
-      "/assets/cars/1779438384892-Subaru-Outback-Limited-2023.png",
-      "/assets/cars/1779438482634-Subaru-Outback-Limited-2023.png"
+      "/assets/cars/1779463615919-image.webp",
+      "/assets/cars/1779463616016-image.webp"
     ],
     "location": "USA - Washington",
     "mileage": 12000,
@@ -228,9 +227,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Mazda CX-5 Grand Touring 2022",
     "price": 23900,
     "year": 2022,
-    "image": "/assets/cars/1779438696884-Mazda-CX-5-Grand-Touring-2022.png",
+    "image": "/assets/cars/1779463615820-image.webp",
     "images": [
-      "/assets/cars/1779438696884-Mazda-CX-5-Grand-Touring-2022.png"
+      "/assets/cars/1779463615820-image.webp"
     ],
     "location": "USA - Pennsylvania",
     "mileage": 26000,
@@ -250,9 +249,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Porsche Cayenne 2020",
     "price": 52000,
     "year": 2020,
-    "image": "/assets/cars/1779438744685-Porsche-Cayenne-2020.png",
+    "image": "/assets/cars/1779463615713-image.webp",
     "images": [
-      "/assets/cars/1779438744685-Porsche-Cayenne-2020.png"
+      "/assets/cars/1779463615713-image.webp"
     ],
     "location": "USA - Nevada",
     "mileage": 38000,
@@ -272,9 +271,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Toyota RAV4 XLE 2022",
     "price": 24500,
     "year": 2022,
-    "image": "/assets/cars/1779456151128-image-(18).png",
+    "image": "/assets/cars/1779463615600-image.webp",
     "images": [
-      "/assets/cars/1779456151128-image-(18).png"
+      "/assets/cars/1779463615600-image.webp"
     ],
     "location": "USA - California",
     "mileage": 21000,
@@ -316,9 +315,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Audi Q5 45 TFSI 2022",
     "price": 33400,
     "year": 2022,
-    "image": "/assets/cars/1779455889035-image-(17).png",
+    "image": "/assets/cars/1779463615505-image.webp",
     "images": [
-      "/assets/cars/1779455889035-image-(17).png"
+      "/assets/cars/1779463615505-image.webp"
     ],
     "location": "USA - Virginia",
     "mileage": 18500,
@@ -338,9 +337,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Mercedes-Benz GLC 300 2021",
     "price": 31800,
     "year": 2021,
-    "image": "/assets/cars/1779455850490-image-(16).png",
+    "image": "/assets/cars/1779463615395-image.webp",
     "images": [
-      "/assets/cars/1779455850490-image-(16).png"
+      "/assets/cars/1779463615395-image.webp"
     ],
     "location": "USA - Maryland",
     "mileage": 29000,
@@ -360,9 +359,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Lexus RX 350 2020",
     "price": 35200,
     "year": 2020,
-    "image": "/assets/cars/1779455763652-image-(14).png",
+    "image": "/assets/cars/1779463615293-image.webp",
     "images": [
-      "/assets/cars/1779455763652-image-(14).png"
+      "/assets/cars/1779463615293-image.webp"
     ],
     "location": "USA - Oregon",
     "mileage": 41000,
@@ -382,9 +381,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Volvo XC90 T6 Momentum 2021",
     "price": 38900,
     "year": 2021,
-    "image": "/assets/cars/1779455784187-image-(15).png",
+    "image": "/assets/cars/1779463615196-image.webp",
     "images": [
-      "/assets/cars/1779455784187-image-(15).png"
+      "/assets/cars/1779463615196-image.webp"
     ],
     "location": "USA - Washington",
     "mileage": 25000,
@@ -404,9 +403,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Chevrolet Tahoe Z71 2022",
     "price": 49500,
     "year": 2022,
-    "image": "/assets/cars/1779455516953-image-(13).png",
+    "image": "/assets/cars/1779463615088-image.webp",
     "images": [
-      "/assets/cars/1779455516953-image-(13).png"
+      "/assets/cars/1779463615088-image.webp"
     ],
     "location": "USA - Texas",
     "mileage": 33000,
@@ -426,9 +425,9 @@ const INITIAL_CARS: Car[] = [
     "title": "RAM 1500 Laramie 2021",
     "price": 34800,
     "year": 2021,
-    "image": "/assets/cars/1779455326588-image-(12).png",
+    "image": "/assets/cars/1779463614964-image.webp",
     "images": [
-      "/assets/cars/1779455326588-image-(12).png"
+      "/assets/cars/1779463614964-image.webp"
     ],
     "location": "USA - Michigan",
     "mileage": 48000,
@@ -470,9 +469,9 @@ const INITIAL_CARS: Car[] = [
     "title": "Hyundai Elantra SEL 2022",
     "price": 15900,
     "year": 2022,
-    "image": "/assets/cars/1779455182629-image-(11).png",
+    "image": "/assets/cars/1779463614854-image.webp",
     "images": [
-      "/assets/cars/1779455182629-image-(11).png"
+      "/assets/cars/1779463614854-image.webp"
     ],
     "location": "USA - Georgia",
     "mileage": 24000,
@@ -486,6 +485,382 @@ const INITIAL_CARS: Car[] = [
     "secondary_damage": "Minor Dent/Scratches",
     "keys": "Так",
     "created_at": "2024-05-22T12:45:00Z"
+  },
+  {
+    "id": "mock-nissan-2",
+    "title": "Nissan Altima SL 2022",
+    "price": 16900,
+    "year": 2022,
+    "image": "/assets/cars/1779463613194-image.webp",
+    "images": [
+      "/assets/cars/1779463613194-image.webp"
+    ],
+    "location": "USA - Texas",
+    "mileage": 28000,
+    "engine": "2.5L",
+    "vin": "1N4AL3AP4NC******",
+    "lot_number": "87654321",
+    "transmission": "Варіатор",
+    "drive": "FWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Side",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-bmw-1",
+    "title": "BMW X5 xDrive40i 2021",
+    "price": 32500,
+    "year": 2021,
+    "image": "/assets/cars/1779463613301-image.webp",
+    "images": [
+      "/assets/cars/1779463613301-image.webp"
+    ],
+    "location": "USA - Florida",
+    "mileage": 45000,
+    "engine": "3.0L",
+    "vin": "5UXCR6C00ML******",
+    "lot_number": "55667788",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Front End",
+    "secondary_damage": "Minor Dent/Scratches",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-toyota-1",
+    "title": "Toyota Camry SE 2022",
+    "price": 21500,
+    "year": 2022,
+    "image": "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800",
+    "images": [
+      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800",
+      "https://images.unsplash.com/photo-1550355291-bbee04a92027?q=80&w=800"
+    ],
+    "location": "USA - Georgia",
+    "mileage": 15600,
+    "engine": "2.5L",
+    "vin": "4T1B11HK5NU******",
+    "lot_number": "22334455",
+    "transmission": "Автомат",
+    "drive": "FWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Side",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-ford-1",
+    "title": "Ford Mustang GT 2020",
+    "price": 28900,
+    "year": 2020,
+    "image": "/assets/cars/1779463613424-image.webp",
+    "images": [
+      "/assets/cars/1779463613424-image.webp"
+    ],
+    "location": "USA - California",
+    "mileage": 34000,
+    "engine": "5.0L V8",
+    "vin": "1FA6P8CFXL5******",
+    "lot_number": "99887766",
+    "transmission": "Автомат",
+    "drive": "RWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Front End",
+    "secondary_damage": "Vandalism",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-tesla-1",
+    "title": "Tesla Model 3 Long Range 2021",
+    "price": 31000,
+    "year": 2021,
+    "image": "https://images.unsplash.com/photo-1560958089-b8a1929cea89?q=80&w=800",
+    "images": [
+      "https://images.unsplash.com/photo-1560958089-b8a1929cea89?q=80&w=800",
+      "https://images.unsplash.com/photo-1536700503339-1e4b06520771?q=80&w=800"
+    ],
+    "location": "USA - Nevada",
+    "mileage": 22000,
+    "engine": "Electric",
+    "vin": "5YJ3E1EB3MF******",
+    "lot_number": "11223344",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Електро",
+    "primary_damage": "All Over",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-honda-1",
+    "title": "Honda CR-V EX-L 2023",
+    "price": 24500,
+    "year": 2023,
+    "image": "/assets/cars/1779463613535-image.webp",
+    "images": [
+      "/assets/cars/1779463613535-image.webp"
+    ],
+    "location": "USA - Illinois",
+    "mileage": 8500,
+    "engine": "1.5L Turbo",
+    "vin": "5J6RW1H50PL******",
+    "lot_number": "55443322",
+    "transmission": "Варіатор",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Rear End",
+    "secondary_damage": "Minor Dent/Scratches",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-jeep-1",
+    "title": "Jeep Wrangler Unlimited 2021",
+    "price": 35000,
+    "year": 2021,
+    "image": "/assets/cars/1779463613650-image.webp",
+    "images": [
+      "/assets/cars/1779463613650-image.webp"
+    ],
+    "location": "USA - Colorado",
+    "mileage": 41000,
+    "engine": "3.6L V6",
+    "vin": "1C4HJXDG5MW******",
+    "lot_number": "77665544",
+    "transmission": "Автомат",
+    "drive": "4WD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Rollover",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-audi-1",
+    "title": "Audi Q7 Premium Plus 2022",
+    "price": 38500,
+    "year": 2022,
+    "image": "/assets/cars/1779463613757-image.webp",
+    "images": [
+      "/assets/cars/1779463613757-image.webp"
+    ],
+    "location": "USA - Florida",
+    "mileage": 32000,
+    "engine": "3.0L V6",
+    "vin": "WA1BMAFP7ND******",
+    "lot_number": "66554433",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Side",
+    "secondary_damage": "Minor Dent/Scratches",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-mercedes-1",
+    "title": "Mercedes-Benz GLE 350 2021",
+    "price": 35200,
+    "year": 2021,
+    "image": "/assets/cars/1779463613884-image.webp",
+    "images": [
+      "/assets/cars/1779463613884-image.webp"
+    ],
+    "location": "USA - California",
+    "mileage": 51000,
+    "engine": "2.0L I4",
+    "vin": "4JGDA5HB1MA******",
+    "lot_number": "88990011",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Front End",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-lexus-1",
+    "title": "Lexus RX 350 2022",
+    "price": 39900,
+    "year": 2022,
+    "image": "/assets/cars/1779463613997-image.webp",
+    "images": [
+      "/assets/cars/1779463613997-image.webp"
+    ],
+    "location": "USA - Texas",
+    "mileage": 18000,
+    "engine": "3.5L V6",
+    "vin": "2T2HZMAA0NC******",
+    "lot_number": "44556677",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Rear End",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-volvo-1",
+    "title": "Volvo XC90 T6 2021",
+    "price": 33800,
+    "year": 2021,
+    "image": "/assets/cars/1779463614111-image.webp",
+    "images": [
+      "/assets/cars/1779463614111-image.webp"
+    ],
+    "location": "USA - New York",
+    "mileage": 44000,
+    "engine": "2.0L I4 Turbo",
+    "vin": "YV4A22PK7M1******",
+    "lot_number": "11225588",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Water/Flood",
+    "secondary_damage": "Minor Dent/Scratches",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-porsche-1",
+    "title": "Porsche Cayenne 2020",
+    "price": 45000,
+    "year": 2020,
+    "image": "/assets/cars/1779463614225-image.webp",
+    "images": [
+      "/assets/cars/1779463614225-image.webp"
+    ],
+    "location": "USA - Ohio",
+    "mileage": 39000,
+    "engine": "3.0L V6",
+    "vin": "WP1AA2AY2LA******",
+    "lot_number": "99008877",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Mechanical",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-mazda-1",
+    "title": "Mazda CX-5 Grand Touring 2022",
+    "price": 19500,
+    "year": 2022,
+    "image": "/assets/cars/1779463614317-image.webp",
+    "images": [
+      "/assets/cars/1779463614317-image.webp"
+    ],
+    "location": "USA - Washington",
+    "mileage": 26000,
+    "engine": "2.5L I4",
+    "vin": "JM3KFBDM0N0******",
+    "lot_number": "33221144",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Side",
+    "secondary_damage": "Minor Dent/Scratches",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "subaru-1",
+    "title": "Subaru Outback Limited 2023",
+    "price": 27800,
+    "year": 2023,
+    "image": "/assets/cars/1779463614419-image.webp",
+    "images": [
+      "/assets/cars/1779463614419-image.webp"
+    ],
+    "location": "USA - Oregon",
+    "mileage": 12000,
+    "engine": "2.5L H4",
+    "vin": "4S4BTACC9P3******",
+    "lot_number": "55447788",
+    "transmission": "Варіатор",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Rear End",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-kia-1",
+    "title": "Kia Sorento SX 2022",
+    "price": 24900,
+    "year": 2022,
+    "image": "/assets/cars/1779463614512-image.webp",
+    "images": [
+      "/assets/cars/1779463614512-image.webp"
+    ],
+    "location": "USA - Arizona",
+    "mileage": 31000,
+    "engine": "2.5L Turbo",
+    "vin": "5XYRKDLF5NG******",
+    "lot_number": "77661122",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Side",
+    "secondary_damage": "Vandalism",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-hyundai-1",
+    "title": "Hyundai Tucson Limited 2022",
+    "price": 21200,
+    "year": 2022,
+    "image": "/assets/cars/1779463614622-image.webp",
+    "images": [
+      "/assets/cars/1779463614622-image.webp"
+    ],
+    "location": "USA - Michigan",
+    "mileage": 28500,
+    "engine": "2.5L I4",
+    "vin": "5XYZUDLB9NH******",
+    "lot_number": "11992288",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Front End",
+    "secondary_damage": "None",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
+  },
+  {
+    "id": "mock-vw-1",
+    "title": "Volkswagen Tiguan SEL 2021",
+    "price": 18900,
+    "year": 2021,
+    "image": "/assets/cars/1779463614725-image.webp",
+    "images": [
+      "/assets/cars/1779463614725-image.webp"
+    ],
+    "location": "USA - New Jersey",
+    "mileage": 42000,
+    "engine": "2.0L Turbo",
+    "vin": "3VV4B7AX8MM******",
+    "lot_number": "88223344",
+    "transmission": "Автомат",
+    "drive": "AWD",
+    "fuel_type": "Бензин",
+    "primary_damage": "Rear End",
+    "secondary_damage": "Minor Dent/Scratches",
+    "keys": "Так",
+    "created_at": "2026-05-22T07:27:50.406Z"
   }
 ];
 

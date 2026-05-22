@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { getCars, updateCar, deleteCar, addCar, uploadCarImage, Car, formatCarPrice } from "@/lib/cars";
+import { getCars, updateCar, deleteCar, addCar, uploadCarImage, Car, formatCarPrice, optimizeImage } from "@/lib/cars";
 import { 
   Search, 
   Plus, 
@@ -18,7 +18,8 @@ import {
   X, 
   Image as ImageIcon,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  Zap
 } from "lucide-react";
 
 const CarManagement = () => {
@@ -28,6 +29,7 @@ const CarManagement = () => {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingCar, setEditingCar] = useState<Partial<Car> | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isMigrating, setIsMigrating] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -39,6 +41,66 @@ const CarManagement = () => {
     const data = await getCars(100);
     setCars(data);
     setLoading(false);
+  };
+
+  const handleMigrateToWebP = async () => {
+    if (!window.confirm("Це завантажить усі поточні фото, стисне їх до 1200px, конвертує у WebP та оновить базу. Продовжити?")) return;
+    
+    setIsMigrating(true);
+    toast({ title: "Міграція почалася", description: "Оптимізуємо зображення... Будь ласка, не закривайте сторінку." });
+    
+    let processedCount = 0;
+    try {
+      for (const car of cars) {
+        let needsUpdate = false;
+        const updatedImages: string[] = [];
+        
+        // 1. Process all images for this car
+        const imagesToProcess = car.images || (car.image ? [car.image] : []);
+        
+        for (const imgUrl of imagesToProcess) {
+          if (imgUrl.includes('.webp') || imgUrl.includes('unsplash')) {
+            updatedImages.push(imgUrl);
+            continue;
+          }
+          
+          try {
+            // Fetch original image
+            const response = await fetch(imgUrl);
+            const blob = await response.blob();
+            const file = new File([blob], "image.png", { type: blob.type });
+            
+            // Upload optimized version (uploadCarImage now handles WebP conversion)
+            const newUrl = await uploadCarImage(file);
+            if (newUrl) {
+              updatedImages.push(newUrl);
+              needsUpdate = true;
+            } else {
+              updatedImages.push(imgUrl);
+            }
+          } catch (e) {
+            console.error(`Failed to migrate image: ${imgUrl}`, e);
+            updatedImages.push(imgUrl);
+          }
+        }
+        
+        if (needsUpdate) {
+          const mainImage = updatedImages[0] || car.image;
+          await updateCar(car.id, { 
+            images: updatedImages, 
+            image: mainImage 
+          });
+          processedCount++;
+        }
+      }
+      
+      toast({ title: "Успішно", description: `Оптимізовано ${processedCount} автомобілів` });
+      loadCars();
+    } catch (error) {
+      toast({ title: "Помилка", description: "Під час міграції стався збій", variant: "destructive" });
+    } finally {
+      setIsMigrating(false);
+    }
   };
 
   const handleEdit = (car: Car) => {
@@ -175,9 +237,20 @@ const CarManagement = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <Button onClick={handleAddNew}>
-          <Plus className="w-4 h-4 mr-2" /> Додати авто
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            onClick={handleMigrateToWebP} 
+            disabled={isMigrating || loading}
+            className="border-primary text-primary hover:bg-primary/10"
+          >
+            {isMigrating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Zap className="w-4 h-4 mr-2" />}
+            Оптимізувати фото (WebP)
+          </Button>
+          <Button onClick={handleAddNew}>
+            <Plus className="w-4 h-4 mr-2" /> Додати авто
+          </Button>
+        </div>
       </div>
 
       <Card className="bg-card border-border">

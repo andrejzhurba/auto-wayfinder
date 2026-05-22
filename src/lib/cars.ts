@@ -230,20 +230,90 @@ export const addCar = async (car: Omit<Car, 'id' | 'created_at'>): Promise<Car |
   }
 };
 
+// Helper to optimize image (resize to 1200px max and convert to WebP)
+export const optimizeImage = async (fileOrUrl: File | string): Promise<Blob> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    // Allow cross-origin for migration fetches if needed
+    img.crossOrigin = "anonymous";
+    
+    if (typeof fileOrUrl === 'string') {
+      img.src = fileOrUrl;
+    } else {
+      img.src = URL.createObjectURL(fileOrUrl);
+    }
+
+    img.onload = () => {
+      if (typeof fileOrUrl !== 'string') {
+        URL.revokeObjectURL(img.src);
+      }
+      
+      const canvas = document.createElement('canvas');
+      let width = img.width;
+      let height = img.height;
+
+      // Resize logic: max 1200px on the longest side
+      const MAX_SIZE = 1200;
+      if (width > height) {
+        if (width > MAX_SIZE) {
+          height *= MAX_SIZE / width;
+          width = MAX_SIZE;
+        }
+      } else {
+        if (height > MAX_SIZE) {
+          width *= MAX_SIZE / height;
+          height = MAX_SIZE;
+        }
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return reject(new Error('Failed to get canvas context'));
+      
+      ctx.drawImage(img, 0, 0, width, height);
+      
+      canvas.toBlob(
+        (blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Canvas toBlob failed'));
+        },
+        'image/webp',
+        0.8 // Quality 80%
+      );
+    };
+    img.onerror = () => reject(new Error('Failed to load image for optimization'));
+  });
+};
+
 export const uploadCarImage = async (file: File): Promise<string | null> => {
-  // First, try saving locally to project folder if in development
+  // 0. Optimize image first (WebP, 1200px max)
+  let optimizedBlob: Blob;
   try {
+    optimizedBlob = await optimizeImage(file);
+    console.log(`Image optimized: ${(file.size / 1024).toFixed(1)}KB -> ${(optimizedBlob.size / 1024).toFixed(1)}KB`);
+  } catch (e) {
+    console.warn("Image optimization failed, using original file", e);
+    optimizedBlob = file;
+  }
+
+  // 1. First, try saving locally to project folder if in development
+  try {
+    // Change extension to .webp in filename
+    const originalName = file.name.replace(/\.[^/.]+$/, "");
+    const fileName = `${Date.now()}-${originalName.replace(/\s+/g, '-')}.webp`;
+    
     const response = await fetch('/api/save-local-image', {
       method: 'POST',
-      body: file,
+      body: optimizedBlob,
       headers: {
-        'x-filename': `${Date.now()}-${file.name.replace(/\s+/g, '-')}`
+        'x-filename': fileName
       }
     });
 
     if (response.ok) {
       const data = await response.json();
-      console.log('Image saved locally to project folder:', data.url);
+      console.log('Image saved locally as WebP:', data.url);
       return data.url;
     }
   } catch (error) {
@@ -252,13 +322,15 @@ export const uploadCarImage = async (file: File): Promise<string | null> => {
 
   // Second, try Supabase (original behavior)
   try {
-    const fileExt = file.name.split('.').pop();
+    const fileExt = "webp";
     const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
     const filePath = `cars/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
       .from('car-images')
-      .upload(filePath, file);
+      .upload(filePath, optimizedBlob, {
+        contentType: 'image/webp'
+      });
 
     if (uploadError) throw uploadError;
 
@@ -275,7 +347,7 @@ export const uploadCarImage = async (file: File): Promise<string | null> => {
       const reader = new FileReader();
       reader.onloadend = () => resolve(reader.result as string);
       reader.onerror = () => resolve(null);
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(optimizedBlob);
     });
   }
 };
