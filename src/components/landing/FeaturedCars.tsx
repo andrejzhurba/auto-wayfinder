@@ -11,7 +11,7 @@ const FeaturedCars = () => {
 
   useEffect(() => {
     const fetchCars = async () => {
-      const data = await getFeaturedCars(6);
+      const data = await getFeaturedCars(9);
       if (data && data.length > 0) {
         setCars(data);
       } else {
@@ -59,22 +59,52 @@ const FeaturedCars = () => {
           },
           {
             id: "mock-5",
-            title: "Honda CR-V EX-L",
-            price: 24500,
-            year: 2023,
-            mileage: 8500,
-            location: "USA - Illinois",
-            image: "https://images.unsplash.com/photo-1606148633849-19bb1e1fabf4?q=80&w=800",
+            title: "Audi Q7 Premium",
+            price: 38500,
+            year: 2022,
+            mileage: 32000,
+            location: "USA - Florida",
+            image: "https://images.unsplash.com/photo-1517524008436-bbdb53c573c0?q=80&w=800",
             created_at: new Date().toISOString()
           },
           {
             id: "mock-6",
-            title: "Jeep Wrangler",
-            price: 35000,
+            title: "Mercedes GLE 350",
+            price: 35200,
             year: 2021,
-            mileage: 41000,
-            location: "USA - Colorado",
-            image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=800",
+            mileage: 51000,
+            location: "USA - California",
+            image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=800",
+            created_at: new Date().toISOString()
+          },
+          {
+            id: "mock-7",
+            title: "Lexus RX 350",
+            price: 39900,
+            year: 2022,
+            mileage: 18000,
+            location: "USA - Texas",
+            image: "https://images.unsplash.com/photo-1590333746438-d81ff137a5c3?q=80&w=800",
+            created_at: new Date().toISOString()
+          },
+          {
+            id: "mock-8",
+            title: "Subaru Outback",
+            price: 27800,
+            year: 2023,
+            mileage: 12000,
+            location: "USA - Oregon",
+            image: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?q=80&w=800",
+            created_at: new Date().toISOString()
+          },
+          {
+            id: "mock-9",
+            title: "Porsche Cayenne",
+            price: 45000,
+            year: 2020,
+            mileage: 39000,
+            location: "USA - Ohio",
+            image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=800",
             created_at: new Date().toISOString()
           }
         ]);
