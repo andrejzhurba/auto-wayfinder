@@ -95,6 +95,121 @@ const MOCK_CARS: Car[] = [
     secondary_damage: "Minor Dent/Scratches",
     keys: "Так",
     created_at: new Date().toISOString()
+  },
+  {
+    id: "mock-toyota-1",
+    title: "Toyota Camry SE 2022",
+    price: 21500,
+    year: 2022,
+    image: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800",
+    images: [
+      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800",
+      "https://images.unsplash.com/photo-1550355291-bbee04a92027?q=80&w=800"
+    ],
+    location: "USA - Georgia",
+    mileage: 15600,
+    engine: "2.5L",
+    vin: "4T1B11HK5NU******",
+    lot_number: "22334455",
+    transmission: "Автомат",
+    drive: "FWD",
+    fuel_type: "Бензин",
+    primary_damage: "Side",
+    secondary_damage: "None",
+    keys: "Так",
+    created_at: new Date().toISOString()
+  },
+  {
+    id: "mock-ford-1",
+    title: "Ford Mustang GT 2020",
+    price: 28900,
+    year: 2020,
+    image: "https://images.unsplash.com/photo-1584345604482-81358320964d?q=80&w=800",
+    images: [
+      "https://images.unsplash.com/photo-1584345604482-81358320964d?q=80&w=800",
+      "https://images.unsplash.com/photo-1549399542-7e3f8b79c968?q=80&w=800"
+    ],
+    location: "USA - California",
+    mileage: 34000,
+    engine: "5.0L V8",
+    vin: "1FA6P8CFXL5******",
+    lot_number: "99887766",
+    transmission: "Автомат",
+    drive: "RWD",
+    fuel_type: "Бензин",
+    primary_damage: "Front End",
+    secondary_damage: "Vandalism",
+    keys: "Так",
+    created_at: new Date().toISOString()
+  },
+  {
+    id: "mock-tesla-1",
+    title: "Tesla Model 3 Long Range 2021",
+    price: 31000,
+    year: 2021,
+    image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?q=80&w=800",
+    images: [
+      "https://images.unsplash.com/photo-1560958089-b8a1929cea89?q=80&w=800",
+      "https://images.unsplash.com/photo-1536700503339-1e4b06520771?q=80&w=800"
+    ],
+    location: "USA - Nevada",
+    mileage: 22000,
+    engine: "Electric",
+    vin: "5YJ3E1EB3MF******",
+    lot_number: "11223344",
+    transmission: "Автомат",
+    drive: "AWD",
+    fuel_type: "Електро",
+    primary_damage: "All Over",
+    secondary_damage: "None",
+    keys: "Так",
+    created_at: new Date().toISOString()
+  },
+  {
+    id: "mock-honda-1",
+    title: "Honda CR-V EX-L 2023",
+    price: 24500,
+    year: 2023,
+    image: "https://images.unsplash.com/photo-1606148633849-19bb1e1fabf4?q=80&w=800",
+    images: [
+      "https://images.unsplash.com/photo-1606148633849-19bb1e1fabf4?q=80&w=800",
+      "https://images.unsplash.com/photo-1567818735868-e71b99932e29?q=80&w=800"
+    ],
+    location: "USA - Illinois",
+    mileage: 8500,
+    engine: "1.5L Turbo",
+    vin: "5J6RW1H50PL******",
+    lot_number: "55443322",
+    transmission: "Варіатор",
+    drive: "AWD",
+    fuel_type: "Бензин",
+    primary_damage: "Rear End",
+    secondary_damage: "Minor Dent/Scratches",
+    keys: "Так",
+    created_at: new Date().toISOString()
+  },
+  {
+    id: "mock-jeep-1",
+    title: "Jeep Wrangler Unlimited 2021",
+    price: 35000,
+    year: 2021,
+    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=800",
+    images: [
+      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=800",
+      "https://images.unsplash.com/photo-1539101105204-52a160f7743d?q=80&w=800"
+    ],
+    location: "USA - Colorado",
+    mileage: 41000,
+    engine: "3.6L V6",
+    vin: "1C4HJXDG5MW******",
+    lot_number: "77665544",
+    transmission: "Автомат",
+    drive: "4WD",
+    fuel_type: "Бензин",
+    primary_damage: "Rollover",
+    secondary_damage: "None",
+    keys: "Так",
+    created_at: new Date().toISOString()
   }
 ];
 
@@ -230,8 +345,13 @@ export const uploadCarImage = async (file: File): Promise<string | null> => {
 
     return data.publicUrl;
   } catch (error) {
-    console.error('Error uploading image:', error);
-    return null;
+    console.error('Error uploading image to Supabase, using local fallback:', error);
+    // Fallback: create a local URL for the file so it can still be displayed in the UI
+    try {
+      return URL.createObjectURL(file);
+    } catch (e) {
+      return null;
+    }
   }
 };
 
