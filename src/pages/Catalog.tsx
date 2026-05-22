@@ -64,9 +64,11 @@ const Catalog = () => {
                 <Card key={car.id} className="overflow-hidden border-border hover:border-primary/50 transition-all duration-300 group hover:shadow-xl hover:shadow-primary/5">
                   <div className="aspect-[16/10] relative overflow-hidden">
                     <img 
-                      src={car.image || "https://images.unsplash.com/photo-1555353540-64580b51c258?q=80&w=600&auto=format&fit=crop"} 
+                      src={car.image ? `${car.image}${car.image.includes('unsplash') ? '&auto=format&fit=crop&w=600&q=80' : ''}` : "https://images.unsplash.com/photo-1555353540-64580b51c258?q=80&w=600&auto=format&fit=crop"} 
                       alt={car.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110 opacity-0"
+                      onLoad={(e) => e.currentTarget.classList.remove('opacity-0')}
                     />
                   </div>
                   <CardContent className="p-6">

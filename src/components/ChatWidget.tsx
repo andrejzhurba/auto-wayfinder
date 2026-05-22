@@ -375,7 +375,14 @@ const ChatWidget = () => {
                               onClick={() => { navigate(`/car/${car.id}`); setIsMinimized(true); }}
                             >
                               <div className="flex gap-3">
-                                {car.image && <img src={car.image} alt={car.title} className="w-16 h-12 object-cover rounded shadow-inner" />}
+                                {car.image && (
+                                  <img 
+                                    src={`${car.image}${car.image.includes('unsplash') ? '&auto=format&fit=crop&w=150&q=70' : ''}`} 
+                                    alt={car.title} 
+                                    loading="lazy"
+                                    className="w-16 h-12 object-cover rounded shadow-inner" 
+                                  />
+                                )}
                                 <div className="flex-1 min-w-0">
                                   <p className="font-bold text-xs truncate">{car.title}</p>
                                   <p className="text-primary font-black text-sm">{formatCarPrice(car.price)}</p>
