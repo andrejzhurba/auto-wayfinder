@@ -426,7 +426,7 @@ const CarManagement = () => {
             <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Скасувати</Button>
             <Button onClick={handleSave} disabled={isSaving}>
               {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Зберегти зміни
+              <span>{editingCar?.id ? "Зберегти зміни" : "Додати авто"}</span>
             </Button>
           </DialogFooter>
         </DialogContent>

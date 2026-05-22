@@ -4,11 +4,12 @@ import path from "path";
 import fs from "fs";
 import { componentTagger } from "lovable-tagger";
 
-// Custom plugin to save images locally during development
-const saveImagePlugin = () => ({
-  name: 'save-image-plugin',
+// Custom plugin to save data locally during development
+const saveDataPlugin = () => ({
+  name: 'save-data-plugin',
   configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
+      // Endpoint for saving images
       if (req.url === '/api/save-local-image' && req.method === 'POST') {
         const chunks: any[] = [];
         req.on('data', (chunk) => chunks.push(chunk));
@@ -30,6 +31,33 @@ const saveImagePlugin = () => ({
         });
         return;
       }
+
+      // New endpoint for saving car data permanently to src/data/cars.json.ts
+      if (req.url === '/api/save-cars' && req.method === 'POST') {
+        const chunks: any[] = [];
+        req.on('data', (chunk) => chunks.push(chunk));
+        req.on('end', () => {
+          try {
+            const buffer = Buffer.concat(chunks);
+            const data = JSON.parse(buffer.toString());
+            const filePath = path.resolve(__dirname, 'src/data/cars.json.ts');
+            
+            const fileContent = `import { Car } from '../lib/cars';\n\nconst INITIAL_CARS: Car[] = ${JSON.stringify(data, null, 2)};\n\nexport default INITIAL_CARS;\n`;
+            
+            fs.writeFileSync(filePath, fileContent);
+            
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ success: true }));
+          } catch (error) {
+            console.error('Error saving cars:', error);
+            res.statusCode = 500;
+            res.end(JSON.stringify({ error: 'Failed to save car data' }));
+          }
+        });
+        return;
+      }
+
       next();
     });
   }
@@ -47,7 +75,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(), 
     mode === "development" && componentTagger(),
-    mode === "development" && saveImagePlugin()
+    mode === "development" && saveDataPlugin()
   ].filter(Boolean),
   resolve: {
     alias: {

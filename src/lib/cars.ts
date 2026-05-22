@@ -52,16 +52,30 @@ const getStoredMockCars = (): Car[] => {
   return INITIAL_CARS;
 };
 
-// Helper to save mock cars to storage
-const saveStoredMockCars = (cars: Car[]) => {
+// Helper to save mock cars to storage and project file
+const saveStoredMockCars = async (cars: Car[]) => {
   if (typeof window !== 'undefined') {
+    // 1. Save to localStorage for immediate UI persistence
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cars));
     
-    // Log instructions for permanent persistence to the project folder
-    console.log("CHANGES SAVED TO BROWSER. To save permanently to the project folder:");
-    console.log("1. Copy the following JSON:");
-    console.log(JSON.stringify(cars, null, 2));
-    console.log("2. Paste it into 'src/data/cars.json.ts' inside INITIAL_CARS array.");
+    // 2. Save permanently to src/data/cars.json.ts via our custom Vite API
+    try {
+      const response = await fetch('/api/save-cars', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(cars),
+      });
+      
+      if (response.ok) {
+        console.log("Changes saved permanently to src/data/cars.json.ts");
+      } else {
+        console.warn("Failed to save permanently to project file, but saved to browser.");
+      }
+    } catch (error) {
+      console.error("Error calling save-cars API:", error);
+    }
   }
 };
 
@@ -151,13 +165,15 @@ export const updateCar = async (id: string, updates: Partial<Car>): Promise<Car 
 };
 
 export const deleteCar = async (id: string): Promise<boolean> => {
-  if (IS_LOCAL_MODE || id.startsWith('mock-') || id.startsWith('local-') || id.startsWith('subaru-')) {
+  if (IS_LOCAL_MODE || id.startsWith('mock-') || id.startsWith('local-') || id.startsWith('subaru-') || id.startsWith('local-new-')) {
     const index = MOCK_CARS.findIndex(c => c.id === id);
     if (index !== -1) {
       MOCK_CARS.splice(index, 1);
-      saveStoredMockCars(MOCK_CARS);
+      saveStoredMockCars([...MOCK_CARS]); // Pass a new array reference to ensure persistence logic triggers
       return true;
     }
+    // If not found in MOCK_CARS but we are in local mode, it might be in INITIAL_CARS
+    // The getStoredMockCars already merges them, so if it's not in MOCK_CARS, it doesn't exist
     return false;
   }
   
@@ -174,7 +190,7 @@ export const deleteCar = async (id: string): Promise<boolean> => {
     const index = MOCK_CARS.findIndex(c => c.id === id);
     if (index !== -1) {
       MOCK_CARS.splice(index, 1);
-      saveStoredMockCars(MOCK_CARS);
+      saveStoredMockCars([...MOCK_CARS]);
       return true;
     }
     return false;
